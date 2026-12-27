@@ -49,7 +49,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 372px;grid-template-rows:m
 .solverHead{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
 .solverHead h2{margin:0}
 .solverHead .tag{font-size:12.5px;color:var(--accent2);font-weight:700}
-#solverBar .seg{flex:1 1 420px;max-width:620px}
+#solverBar .seg{flex:1 1 520px;max-width:780px}
 #solverBar .seg button{min-height:56px}
 #solverBar .note{flex:1 1 240px;margin:0}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none}
@@ -114,6 +114,31 @@ h2 .tag{font-size:12px;color:var(--accent2);font-weight:700;margin-left:6px}
 .seg button[aria-pressed="true"] small{color:#0a3d39}
 .seg button.old[aria-pressed="true"]{background:var(--danger);border-color:var(--danger);color:#2b0606}
 .seg button.old[aria-pressed="true"] small{color:#571414}
+.seg button.improved[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#241a02}
+.seg button.improved[aria-pressed="true"] small{color:#5a4305}
+
+/* 当時風「ぷるぷる」→ 対応アルゴリズム注記 */
+#algoNote{flex:1 1 100%;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--panel2)}
+#algoNote .algoTitle{font-size:15px;font-weight:800;margin:0 0 8px}
+#algoNote.oldMode{border-color:var(--danger-ink)}
+#algoNote.oldMode .algoTitle{color:var(--danger-ink)}
+.algoGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 18px}
+.algoItem{font-size:14.5px;line-height:1.55}
+.algoItem b{white-space:nowrap}
+.algoItem .arrow{color:var(--sub);margin:0 4px}
+.algoItem .algoName{font-weight:800;color:var(--accent2-ink)}
+#algoNote.oldMode .algoItem .algoName{color:var(--ink)}
+.algoChips{display:flex;flex-wrap:wrap;gap:6px}
+.algoChips span{font-size:13.5px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:4px 11px;background:var(--panel)}
+.algoChips span::before{content:"✓ ";color:var(--accent2-ink);font-weight:800}
+
+/* ソルバ別 実測比較 */
+#modeCompare{margin-top:12px}
+#modeCompare table{width:100%;border-collapse:collapse;font-size:14px}
+#modeCompare th,#modeCompare td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right}
+#modeCompare th:first-child,#modeCompare td:first-child{text-align:left;color:var(--sub);font-weight:700;white-space:nowrap}
+#modeCompare tr.current td{font-weight:800;color:var(--accent2-ink)}
+#modeCompare tr.current td:first-child{color:var(--accent2-ink)}
 
 .sliderRow{display:grid;grid-template-columns:118px 1fr 64px;align-items:center;gap:10px;margin:6px 0}
 .sliderRow label{font-size:14.5px}
@@ -273,10 +298,12 @@ table.state th:first-child,table.state td:first-child{text-align:left;color:var(
   <section id="solverBar" aria-label="ソルバ比較">
     <div class="solverHead"><h2>ソルバ比較</h2><span class="tag">ここが本題</span></div>
     <div class="seg" role="group" aria-label="ソルバ">
-      <button type="button" id="solverModern" aria-pressed="true">現代ソルバ<small>反復20回・めり込み補正・摩擦・静止安定化</small></button>
-      <button type="button" id="solverOld" class="old" aria-pressed="false">当時風ソルバ<small>反復1回・補正弱・摩擦弱 → 震える・めり込む</small></button>
+      <button type="button" id="solverOld" class="old" aria-pressed="false">当時風<small>反復1回・補正弱・摩擦弱 → ぷるぷる震える</small></button>
+      <button type="button" id="solverModern" aria-pressed="true">現代版<small>反復20回・めり込み補正・摩擦・静止安定化</small></button>
+      <button type="button" id="solverImproved" class="improved" aria-pressed="false">改善版<small>現代版＋ピンをカプセル近似して高速化</small></button>
     </div>
     <p class="note" id="solverNote"></p>
+    <div id="algoNote" aria-live="polite"></div>
   </section>
 
   <aside>
@@ -326,14 +353,14 @@ table.state th:first-child,table.state td:first-child{text-align:left;color:var(
       <div class="foldBody">
       <div class="computeHero">
         <div class="reductionBig mono" id="ccReduction">–</div>
-        <div class="cap"><b>三角形ペア判定の削減率</b>
+        <div class="cap"><b id="ccHeroTitle">三角形ペア判定の削減率</b>
           <span id="ccRatio">バウンディングボックスで絞り込んだ場合</span></div>
       </div>
       <div class="barBlock">
-        <div class="barHead"><span>三角形ペア判定（総当たり）</span>
+        <div class="barHead"><span>三角形ペア判定（総当たり・当時方式）</span>
           <span class="val mono" id="ccTriBrute">–</span></div>
         <div class="barTrack" aria-hidden="true"><div class="barFill brute" id="ccBarBrute"></div></div>
-        <div class="barHead"><span>バウンディングボックス後</span>
+        <div class="barHead"><span id="ccFilteredLabel">バウンディングボックス後</span>
           <span class="val mono" id="ccTriFiltered">–</span></div>
         <div class="barTrack" aria-hidden="true"><div class="barFill filtered" id="ccBarFiltered"></div></div>
       </div>
@@ -345,7 +372,17 @@ table.state th:first-child,table.state td:first-child{text-align:left;color:var(
         <div class="stat"><div class="k">ソルバ反復 × サブステップ（<span id="ccSolverMode">現代</span>）</div><div class="v mono compact" id="ccSolver">–</div></div>
         <div class="stat"><div class="k">FPS / フレーム時間</div><div class="v mono compact" id="ccFps">–</div></div>
       </div>
-      <p class="note">数字は直近の衝突判定1回分です。総当たりは全ペアについて「三角形数 × 三角形数」を合計した値で、絞り込み後はバウンディングボックスが重なった候補ペアだけの合計です。実際に詳細判定するのはそのうち静止していないペアだけで、静止した物体同士はさらに省かれます。当時は候補ペアごとに三角形同士の点・線・面判定を全部やっていました（激重）。現代版は凸コライダーで接触点だけを求め、代わりに判定をサブステップ分繰り返して接触を何度も反復し、安定性を買っています。減らす所と使う所の配分が設計です。</p>
+      <div id="modeCompare" aria-label="ソルバ別 実測比較">
+        <table class="mono">
+          <thead><tr><th>ソルバ別 実測</th><th>FPS</th><th>フレーム時間</th><th>詳細判定 / 1回</th></tr></thead>
+          <tbody>
+            <tr id="mc-old"><td>当時風</td><td data-k="fps">未計測</td><td data-k="ms">–</td><td data-k="checks">–</td></tr>
+            <tr id="mc-modern"><td>現代版</td><td data-k="fps">未計測</td><td data-k="ms">–</td><td data-k="checks">–</td></tr>
+            <tr id="mc-improved"><td>改善版</td><td data-k="fps">未計測</td><td data-k="ms">–</td><td data-k="checks">–</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note" id="computeNote">数字は直近の衝突判定1回分です。総当たりは全ペアについて「三角形数 × 三角形数」を合計した値で、絞り込み後はバウンディングボックスが重なった候補ペアだけの合計です。実際に詳細判定するのはそのうち静止していないペアだけで、静止した物体同士はさらに省かれます。当時は候補ペアごとに三角形同士の点・線・面判定を全部やっていました（激重）。現代版は凸コライダーで接触点だけを求め、代わりに判定をサブステップ分繰り返して接触を何度も反復し、安定性を買っています。減らす所と使う所の配分が設計です。ソルバを切り替えてボウリングを投げると、上の表に各ソルバの実測FPSと判定回数が残ります。</p>
       </div>
     </details>
 
@@ -420,6 +457,7 @@ table.state th:first-child,table.state td:first-child{text-align:left;color:var(
           <tr><td>描画</td><td style="text-align:left">DirectX（C++）→ WebGL（ブラウザ）</td></tr>
           <tr><td>当たり判定</td><td style="text-align:left">三角形同士の厳密判定（激重）→ 凸コライダー＋接触点</td></tr>
           <tr><td>衝突応答</td><td style="text-align:left">怪しい式 → 複数接触点のインパルス反復</td></tr>
+          <tr><td>ピンの形状（改善版）</td><td style="text-align:left">見た目はそのまま、物理だけカプセル3個に近似 → 接触を解析的に計算</td></tr>
           <tr><td>慣性テンソル</td><td style="text-align:left">頂点合計 → 体積積分</td></tr>
           <tr><td>入力</td><td style="text-align:left">ダイアログに数値 → スライダー＋ドラッグ（ダイアログも残した）</td></tr>
           <tr><td>変わらないもの</td><td style="text-align:left"><b>x, q, P, L, I</b> という剛体のステートそのもの</td></tr>
@@ -474,7 +512,12 @@ function v3(x,y,z){return new V3(x||0,y||0,z||0);}
 var _a=v3(),_b=v3(),_c=v3(),_d=v3(),_e=v3(),_f=v3();
 
 var SOLVERS={
-  modern:{label:'現代',iterations:20,substeps:4,posPercent:0.85,slop:0.004,frictionScale:1.0,
+  modern:{label:'現代版',iterations:20,substeps:4,posPercent:0.85,slop:0.004,frictionScale:1.0,
+    restitutionScale:1.0,linDamp:0.02,angDamp:0.06,sleep:true,baumgarte:0.18},
+  /* 改善版: ソルバのパラメータは現代版と同一。変えるのは判定の作り方だけ
+     （ピンのカプセル近似・早期棄却・辺方向の重複除去・確保削減・追いつき制限）。
+     同じ安定化を、ずっと少ない計算で買うのが狙い。 */
+  improved:{label:'改善版',iterations:20,substeps:4,posPercent:0.85,slop:0.004,frictionScale:1.0,
     restitutionScale:1.0,linDamp:0.02,angDamp:0.06,sleep:true,baumgarte:0.18},
   old:{label:'当時風',iterations:1,substeps:1,posPercent:0.08,slop:0.02,frictionScale:0.25,
     restitutionScale:1.5,linDamp:0,angDamp:0,sleep:false,baumgarte:0.02}
@@ -501,7 +544,7 @@ function Body(opts){
   this.friction=opts.friction!=null?opts.friction:0.5;
   this.restitution=opts.restitution!=null?opts.restitution:0.35;
   this.triCount=opts.triCount||12;
-  this.sleeping=false; this.sleepTimer=0;
+  this.sleeping=false; this.sleepTimer=0; this.sleepSupport=[];
   this.worldVerts=[]; this.aabb=new THREE.Box3();
   buildCollider(this);
   this.inertiaAll=computeInertias(this);
@@ -597,12 +640,39 @@ function buildCollider(b){
     }
     faces.push({n:v3(0,1,0),p:v3(0,0.39,0)},{n:v3(0,-1,0),p:v3(0,-0.38,0)});
     b.boundR=0.42;
+    /* 改善版専用のカプセル近似: 見た目（Lathe形状）はそのまま、物理だけ
+       胴・肩・頭の3カプセルに置き換える。輪郭 PIN_PROFILE に沿わせた半径で、
+       底は y=-0.38、頭頂は y=0.40 と実寸に合わせる。
+       凸多面体SATの辺-辺軸（辺152本同士で最大23,104軸）が、
+       カプセル同士の線分間距離 3×3=9回 の解析計算になる。 */
+    b.capsules=[
+      {a:v3(0,-0.235,0),b:v3(0,-0.08,0),r:0.145},   // 胴（最大半径0.155に近似）
+      {a:v3(0,-0.02,0), b:v3(0, 0.12,0),r:0.105},   // 肩〜首
+      {a:v3(0, 0.20,0), b:v3(0, 0.315,0),r:0.085}   // 頭
+    ];
+    b.worldCapsules=b.capsules.map(function(c){return {a:v3(),b:v3(),r:c.r};});
   }else{ // sphere
     b.boundR=b.dims.r;
   }
   b.localVerts=verts; b.localFaces=faces; b.localEdges=edges; b.localTris=tris;
 }
 function updateWorld(b){
+  if(solverMode==='improved'&&b.type==='pin'){
+    /* 改善版: ピンの頂点80個のワールド変換をやめ、カプセル端点6個だけ更新する。
+       AABBもカプセルから作る（候補ペアの絞り込みはそのまま効く）。 */
+    b.aabb.makeEmpty();
+    for(var ci=0;ci<b.capsules.length;ci++){
+      var lc=b.capsules[ci],wc=b.worldCapsules[ci];
+      wc.a.copy(lc.a).applyQuaternion(b.quat).add(b.pos);
+      wc.b.copy(lc.b).applyQuaternion(b.quat).add(b.pos);
+      _a.set(wc.r,wc.r,wc.r);
+      b.aabb.expandByPoint(_b.copy(wc.a).sub(_a));
+      b.aabb.expandByPoint(_b.copy(wc.a).add(_a));
+      b.aabb.expandByPoint(_b.copy(wc.b).sub(_a));
+      b.aabb.expandByPoint(_b.copy(wc.b).add(_a));
+    }
+    return;
+  }
   b.worldVerts=b.localVerts.map(function(p){return p.clone().applyQuaternion(b.quat).add(b.pos);});
   if(b.type==='sphere'){
     var r=b.dims.r;
@@ -716,8 +786,9 @@ function closestPointTriangle(p,a,b,c,out){
   var denom=1/(va+vb+vc),v=vb*denom,w2=vc*denom;
   return out.copy(a).addScaledVector(ab,v).addScaledVector(ac,w2);
 }
+var _ss1=v3(),_ss2=v3(),_ss3=v3();
 function segSegClosest(p1,q1,p2,q2,out1,out2){
-  var d1=v3().subVectors(q1,p1),d2=v3().subVectors(q2,p2),r=v3().subVectors(p1,p2);
+  var d1=_ss1.subVectors(q1,p1),d2=_ss2.subVectors(q2,p2),r=_ss3.subVectors(p1,p2);
   var a=d1.dot(d1),e=d2.dot(d2),f=d2.dot(r),s,t;
   if(a<=1e-9&&e<=1e-9){out1.copy(p1);out2.copy(p2);return;}
   if(a<=1e-9){s=0;t=Math.max(0,Math.min(1,f/e));}
@@ -742,6 +813,11 @@ function collideConvexConvex(A,B,out){
   worldFaces(B).forEach(function(f){axes.push(f.n);});
   var eA=A.localEdges.map(function(e){return v3().subVectors(A.worldVerts[e[1]],A.worldVerts[e[0]]).normalize();});
   var eB=B.localEdges.map(function(e){return v3().subVectors(B.worldVerts[e[1]],B.worldVerts[e[0]]).normalize();});
+  if(solverMode==='improved'){
+    /* 改善版: 平行な辺は同じ分離軸しか作らないので、方向の重複を先に除く
+       （直方体なら辺12本 → 3方向）。判定結果は変わらない安全な削減。 */
+    eA=uniqueDirs(eA);eB=uniqueDirs(eB);
+  }
   eA.forEach(function(x){eB.forEach(function(y){
     var ax=v3().crossVectors(x,y);
     if(ax.lengthSq()>1e-4)axes.push(ax.normalize());
@@ -815,7 +891,105 @@ function collideSphereConvex(S,C,sphereIsA,out){
     out.push({a:C,b:S,point:point,normal:normal,depth:depth});
   }
 }
+function uniqueDirs(dirs){
+  var out=[];
+  for(var i=0;i<dirs.length;i++){
+    var dup=false;
+    for(var j=0;j<out.length;j++){
+      if(Math.abs(dirs[i].dot(out[j]))>0.999){dup=true;break;}
+    }
+    if(!dup)out.push(dirs[i]);
+  }
+  return out;
+}
+
+/* ---- 改善版: カプセル近似の解析的接触 ----
+   線分同士・線分と点の最近点だけで接触点と法線が決まる。
+   汎用凸多面体SATの「全ての辺ペアの外積軸」を調べる必要がない。 */
+var _cp1=v3(),_cp2=v3(),_cn=v3();
+function collideCapsuleCapsule(A,B,out){
+  var found=[];
+  for(var i=0;i<A.worldCapsules.length;i++){
+    for(var j=0;j<B.worldCapsules.length;j++){
+      var ca=A.worldCapsules[i],cb=B.worldCapsules[j];
+      segSegClosest(ca.a,ca.b,cb.a,cb.b,_cp1,_cp2);
+      _cn.subVectors(_cp2,_cp1);
+      var dist=_cn.length(),rr=ca.r+cb.r;
+      if(dist>=rr)continue;
+      if(dist<1e-6){ // 中心線がほぼ重なった場合の退避
+        _cn.subVectors(B.pos,A.pos);
+        if(_cn.lengthSq()<1e-9)_cn.set(1,0,0);
+        dist=0;
+      }
+      _cn.normalize(); // A→B
+      var point=_cp1.clone().addScaledVector(_cn,ca.r)
+        .add(_cp2.clone().addScaledVector(_cn,-cb.r)).multiplyScalar(0.5);
+      found.push({a:A,b:B,point:point,normal:_cn.clone(),depth:rr-dist});
+    }
+  }
+  /* 重なったカプセル同士の接触は重複しがちなので、深い順に最大4点まで。
+     反復ソルバの仕事量は接触点数に比例する。 */
+  found.sort(function(x,y){return y.depth-x.depth;});
+  for(var fi=0;fi<Math.min(found.length,4);fi++)out.push(found[fi]);
+}
+function collideSphereCapsule(S,P,sphereIsA,out){
+  var found=[];
+  for(var i=0;i<P.worldCapsules.length;i++){
+    var c=P.worldCapsules[i];
+    // 線分上の最近点
+    _a.subVectors(c.b,c.a);
+    var len2=_a.lengthSq();
+    var t=len2>1e-9?Math.max(0,Math.min(1,_b.subVectors(S.pos,c.a).dot(_a)/len2)):0;
+    _cp1.copy(c.a).addScaledVector(_a,t);
+    _cn.subVectors(S.pos,_cp1); // ピン中心線 → 球
+    var dist=_cn.length(),rr=c.r+S.dims.r;
+    if(dist>=rr)continue;
+    if(dist<1e-6){_cn.set(0,1,0);dist=0;}
+    _cn.normalize();
+    var point=_cp1.clone().addScaledVector(_cn,c.r);
+    if(sphereIsA){
+      found.push({a:S,b:P,point:point,normal:_cn.clone().negate(),depth:rr-dist});
+    }else{
+      found.push({a:P,b:S,point:point,normal:_cn.clone(),depth:rr-dist});
+    }
+  }
+  found.sort(function(x,y){return y.depth-x.depth;});
+  for(var fi=0;fi<Math.min(found.length,2);fi++)out.push(found[fi]);
+}
+function collideCapsulePlane(b,pl,out){
+  for(var i=0;i<b.worldCapsules.length;i++){
+    var c=b.worldCapsules[i];
+    /* 平面までの距離は線分上で線形なので、近い方の端点が接触になる。
+       カプセルごとに1点で、横倒しでは3カプセル分の接触が長さ方向に
+       分散して転がりが安定する。直立では下端の1点接触（底面の平らさは
+       近似で失われる分、静止スリープが支える）。 */
+    var da=c.a.dot(pl.normal)-pl.constant;
+    var db=c.b.dot(pl.normal)-pl.constant;
+    var end=(da<=db)?c.a:c.b, d=Math.min(da,db);
+    if(d<c.r+0.002){
+      out.push({a:b,b:null,plane:pl,
+        point:end.clone().addScaledVector(pl.normal,-c.r),
+        normal:pl.normal.clone().negate(),depth:Math.max(c.r-d,0.0005)});
+    }
+  }
+}
+/* 改善版で候補ペア1組あたりに走る解析判定の回数（計算量パネル用） */
+function improvedCheckCount(A,B){
+  var aPin=A.type==='pin',bPin=B.type==='pin';
+  if(aPin&&bPin)return A.capsules.length*B.capsules.length; // 3×3=9
+  if(aPin||bPin)return 3;                                    // 球-カプセル等
+  return 1;                                                  // 早期棄却つきSAT 1組
+}
+
 function collidePair(A,B,out){
+  if(solverMode==='improved'){
+    /* 早期棄却: 外接球が離れていれば詳細判定そのものを走らせない */
+    var rr=A.boundR+B.boundR;
+    if(A.pos.distanceToSquared(B.pos)>rr*rr)return;
+    if(A.type==='pin'&&B.type==='pin'){collideCapsuleCapsule(A,B,out);return;}
+    if(A.type==='pin'&&B.type==='sphere'){collideSphereCapsule(B,A,false,out);return;}
+    if(B.type==='pin'&&A.type==='sphere'){collideSphereCapsule(A,B,true,out);return;}
+  }
   var aS=A.type==='sphere',bS=B.type==='sphere';
   if(aS&&bS){
     var delta=_a.copy(B.pos).sub(A.pos),dist=delta.length(),rr=A.dims.r+B.dims.r;
@@ -828,6 +1002,10 @@ function collidePair(A,B,out){
   else{collideConvexConvex(A,B,out);}
 }
 function collidePlanes(b,out){
+  if(solverMode==='improved'&&b.type==='pin'){
+    planes.forEach(function(pl){collideCapsulePlane(b,pl,out);});
+    return;
+  }
   planes.forEach(function(pl){
     if(b.type==='sphere'){
       var d=b.pos.dot(pl.normal)-pl.constant;
@@ -870,6 +1048,104 @@ function effectiveMass(c,dir){
   }
   return k>1e-9?1/k:0;
 }
+/* ---- 改善版: スクラッチ再利用版（数式は通常版と同一、確保だけ削る） ----
+   反復20回×サブステップ4回×接触点数だけ呼ばれるので、Vector3 の
+   使い捨て確保がそのままフレーム時間になる。 */
+var _s1=v3(),_s2=v3(),_s3=v3(),_s4=v3(),_s5=v3(),_s6=v3(),_s7=v3();
+var _em1=v3(),_em2=v3(),_em3=v3(),_q1=new THREE.Quaternion();
+var _m4=new THREE.Matrix4();
+function updateInvInertiaMat(b){
+  /* I_world^-1 = R diag(1/I) R^T をサブステップに1回だけ作る。
+     反復中は姿勢が変わらないので、クォータニオン変換を毎回やる必要がない。 */
+  if(!b.invIMat)b.invIMat=new Float64Array(9);
+  var e=_m4.makeRotationFromQuaternion(b.quat).elements; // 列優先
+  var d0=1/b.inertia.x,d1=1/b.inertia.y,d2=1/b.inertia.z;
+  // R の行: row i = (e[i], e[4+i], e[8+i])
+  for(var i=0;i<3;i++){
+    for(var j=0;j<3;j++){
+      b.invIMat[i*3+j]=e[i]*d0*e[j]+e[4+i]*d1*e[4+j]+e[8+i]*d2*e[8+j];
+    }
+  }
+}
+function applyInvInertiaInto(b,tau,out){
+  if(b.sleeping)return out.set(0,0,0);
+  if(b.invIMat){
+    var m=b.invIMat,x=tau.x,y=tau.y,z=tau.z;
+    return out.set(m[0]*x+m[1]*y+m[2]*z,m[3]*x+m[4]*y+m[5]*z,m[6]*x+m[7]*y+m[8]*z);
+  }
+  _q1.copy(b.quat).invert();
+  out.copy(tau).applyQuaternion(_q1);
+  out.set(out.x/b.inertia.x,out.y/b.inertia.y,out.z/b.inertia.z);
+  return out.applyQuaternion(b.quat);
+}
+function pointVelFast(b,p,out,tmp){
+  if(!b||b.sleeping)return out.set(0,0,0);
+  tmp.copy(p).sub(b.pos);
+  return out.copy(b.angVel).cross(tmp).add(b.vel);
+}
+function applyImpulseFast(b,imp,p,sign){
+  if(!b||b.sleeping)return;
+  b.vel.addScaledVector(imp,sign*b.invMass);
+  _s4.copy(p).sub(b.pos);
+  _s5.copy(imp).multiplyScalar(sign);
+  _s6.copy(_s4).cross(_s5);
+  applyInvInertiaInto(b,_s6,_s5);
+  b.angVel.add(_s5);
+}
+function effectiveMassFast(c,dir){
+  _em1.copy(c.point).sub(c.a.pos);
+  _em2.copy(_em1).cross(dir);
+  applyInvInertiaInto(c.a,_em2,_em3);
+  var k=invMassOf(c.a)+dir.dot(_em3.cross(_em1));
+  if(c.b){
+    _em1.copy(c.point).sub(c.b.pos);
+    _em2.copy(_em1).cross(dir);
+    applyInvInertiaInto(c.b,_em2,_em3);
+    k+=invMassOf(c.b)+dir.dot(_em3.cross(_em1));
+  }
+  return k>1e-9?1/k:0;
+}
+function solveContactsFast(list,S){
+  for(var it=0;it<S.iterations;it++){
+    var maxLambda=0;
+    for(var i=0;i<list.length;i++){
+      var c=list[i];
+      if(invMassOf(c.a)===0&&(!c.b||invMassOf(c.b)===0))continue;
+      pointVelFast(c.b,c.point,_s1,_s4);
+      pointVelFast(c.a,c.point,_s2,_s4);
+      _s1.sub(_s2);
+      var vn=_s1.dot(c.normal);
+      var lambda=-(vn-c.restVel-c.bias)*c.massN;
+      var newAcc=Math.max(0,c.accN+lambda);
+      lambda=newAcc-c.accN;c.accN=newAcc;
+      if(Math.abs(lambda)>maxLambda)maxLambda=Math.abs(lambda);
+      _s3.copy(c.normal).multiplyScalar(lambda);
+      applyImpulseFast(c.a,_s3,c.point,-1);
+      if(c.b)applyImpulseFast(c.b,_s3,c.point,1);
+      pointVelFast(c.b,c.point,_s1,_s4);
+      pointVelFast(c.a,c.point,_s2,_s4);
+      _s1.sub(_s2);
+      _s2.copy(_s1).addScaledVector(c.normal,-_s1.dot(c.normal));
+      var vtLen=_s2.length();
+      if(vtLen>1e-6){
+        _s2.multiplyScalar(1/vtLen); // tangent
+        var massT=effectiveMassFast(c,_s2);
+        var lambdaT=-vtLen*massT;
+        var maxF=c.mu*c.accN;
+        _s7.copy(c.accT);
+        c.accT.addScaledVector(_s2,lambdaT);
+        if(c.accT.length()>maxF)c.accT.setLength(maxF);
+        _s3.copy(c.accT).sub(_s7);
+        if(_s3.length()>maxLambda)maxLambda=_s3.length();
+        applyImpulseFast(c.a,_s3,c.point,-1);
+        if(c.b)applyImpulseFast(c.b,_s3,c.point,1);
+      }
+    }
+    /* 収束したら残りの反復を省く（上限20回は現代版と同じ。
+       激しい衝突では収束まで回り、落ち着いた接触では早く終わる）。 */
+    if(it>=3&&maxLambda<0.0005)break;
+  }
+}
 function prepareContacts(list,dt,S){
   list.forEach(function(c){
     c.accN=0;c.accT=v3();
@@ -877,17 +1153,25 @@ function prepareContacts(list,dt,S){
     if(c.plane){mu=Math.sqrt(c.a.friction*c.plane.friction);rest=c.a.restitution*c.plane.restitution;}
     else{mu=Math.sqrt(c.a.friction*c.b.friction);rest=Math.max(c.a.restitution,c.b.restitution);}
     c.mu=mu*S.frictionScale;
-    var rv=pointVel(c.b,c.point,v3()).sub(pointVel(c.a,c.point,v3()));
-    var vn=rv.dot(c.normal);
+    var vn;
+    if(solverMode==='improved'){
+      pointVelFast(c.b,c.point,_s1,_s4);
+      pointVelFast(c.a,c.point,_s2,_s4);
+      vn=_s1.sub(_s2).dot(c.normal);
+    }else{
+      var rv=pointVel(c.b,c.point,v3()).sub(pointVel(c.a,c.point,v3()));
+      vn=rv.dot(c.normal);
+    }
     c.restVel=(vn<-1.0)?-rest*S.restitutionScale*vn:0;
     c.bias=Math.max(0,(c.depth-S.slop))*S.baumgarte/dt;
-    c.massN=effectiveMass(c,c.normal);
+    c.massN=(solverMode==='improved')?effectiveMassFast(c,c.normal):effectiveMass(c,c.normal);
     // 動いている相手と当たったら起こす
     if(c.a.sleeping&&c.b&&c.b.vel.lengthSq()>0.04)c.a.wake();
     if(c.b&&c.b.sleeping&&c.a.vel.lengthSq()>0.04)c.b.wake();
   });
 }
 function solveContacts(list,S){
+  if(solverMode==='improved'){solveContactsFast(list,S);return;}
   for(var it=0;it<S.iterations;it++){
     for(var i=0;i<list.length;i++){
       var c=list[i];
@@ -934,6 +1218,11 @@ var simTime=0;
 
 /* 衝突判定1回分。ブロードフェーズ（AABB の重なり = 当時のバウンディングボックス判定）で
    候補ペアを絞り、そのペアだけ詳細判定する。計算量パネルの数字はこの実測値。 */
+function aabbNear(A,B,margin){
+  return A.aabb.min.x-margin<=B.aabb.max.x&&B.aabb.min.x-margin<=A.aabb.max.x&&
+         A.aabb.min.y-margin<=B.aabb.max.y&&B.aabb.min.y-margin<=A.aabb.max.y&&
+         A.aabb.min.z-margin<=B.aabb.max.z&&B.aabb.min.z-margin<=A.aabb.max.z;
+}
 function detectContacts(){
   bodies.forEach(updateWorld);
   var list=[];statPairs=0;statTris=0;
@@ -944,9 +1233,19 @@ function detectContacts(){
       if(A.aabb.intersectsBox(B.aabb)){
         /* 候補ペアと三角形判定数は睡眠状態によらず AABB の重なりで数える
            （削減率をバウンディングボックスだけの効果として測るため）。
-           静止同士の詳細判定の省略は、それとは別の追加の削減。 */
+           静止同士の詳細判定の省略は、それとは別の追加の削減。
+           改善版では三角形ペア数の代わりに、カプセル近似の解析判定回数を数える
+           （ピン同士 9回 / ボールとピン 3回。三角形 220×220=48,400回とは桁違い）。 */
         statPairs++;
-        statTris+=A.triCount*B.triCount;
+        statTris+=(solverMode==='improved')
+          ?improvedCheckCount(A,B)
+          :A.triCount*B.triCount;
+        if(solverMode==='improved'&&A.sleeping!==B.sleeping){
+          /* 睡眠中の物体は消えていない。速い物体が近づいたら当たる前に起こし、
+             衝突の反作用を正しい質量で受けられるようにする。 */
+          var awake=A.sleeping?B:A, asleep=A.sleeping?A:B;
+          if(awake.vel.lengthSq()>0.25&&aabbNear(A,B,0.10))asleep.wake();
+        }
         if(!(A.sleeping&&B.sleeping))collidePair(A,B,list);
       }
     }
@@ -959,6 +1258,22 @@ function physicsStep(dt){
   var sub=S.substeps,h=dt/sub;
   for(var s=0;s<sub;s++){
     simTime+=h;
+    if(solverMode==='improved'){
+      /* 支えていた物体が動き出したら、寝ている物体も起こす
+         （空中で固まったままにならないための条件）。 */
+      bodies.forEach(function(b){
+        if(!b.sleeping||!b.sleepSupport.length)return;
+        for(var si=0;si<b.sleepSupport.length;si++){
+          var supId=b.sleepSupport[si];
+          if(supId==='plane')continue;
+          var sup=null;
+          for(var bi=0;bi<bodies.length;bi++)if(bodies[bi].id===supId)sup=bodies[bi];
+          if(!sup||(!sup.sleeping&&(sup.vel.lengthSq()>0.01||sup.angVel.lengthSq()>0.09))){
+            b.wake();break;
+          }
+        }
+      });
+    }
     bodies.forEach(function(b){
       if(b.sleeping)return;
       b.vel.addScaledVector(gravity,h);
@@ -968,6 +1283,7 @@ function physicsStep(dt){
       if(b.vel.length()>40)b.vel.setLength(40);
       if(b.angVel.length()>40)b.angVel.setLength(40);
     });
+    if(solverMode==='improved')bodies.forEach(updateInvInertiaMat);
     var list=detectContacts();
     prepareContacts(list,h,S);
     solveContacts(list,S);
@@ -989,7 +1305,15 @@ function physicsStep(dt){
         if(b.sleeping)return;
         if(touching[b.id]&&b.vel.lengthSq()<0.0025&&b.angVel.lengthSq()<0.01){
           b.sleepTimer+=h;
-          if(b.sleepTimer>0.45){b.sleeping=true;b.vel.set(0,0,0);b.angVel.set(0,0,0);}
+          if(b.sleepTimer>0.45){
+            b.sleeping=true;b.vel.set(0,0,0);b.angVel.set(0,0,0);
+            /* 何に支えられて寝たかを記録（改善版の起床条件に使う） */
+            b.sleepSupport=[];
+            list.forEach(function(c){
+              if(c.a===b)b.sleepSupport.push(c.b?c.b.id:'plane');
+              else if(c.b===b)b.sleepSupport.push(c.a.id);
+            });
+          }
         }else b.sleepTimer=0;
       });
     }
@@ -1123,12 +1447,12 @@ function makeMesh(b){
       var diceMats=diceMaterials();
       var plainMat=new THREE.MeshStandardMaterial({
         color:0xa9bccf,roughness:0.92,metalness:0,flatShading:true});
-      mesh.material=(solverMode==='modern')?diceMats:plainMat;
+      mesh.material=(solverMode!=='old')?diceMats:plainMat;
       mesh.userData.diceMats=diceMats;
       mesh.userData.plainMat=plainMat;
       mesh.userData.edgeMat=eg.material;
       mesh.userData.allMaterials=diceMats.concat([plainMat]);
-      eg.material.opacity=(solverMode==='modern')?0.16:0.7;
+      eg.material.opacity=(solverMode!=='old')?0.16:0.7;
     }
   }else if(b.type==='prism'){
     var W=b.dims.w/2,H=b.dims.h/2,D=b.dims.d/2;
@@ -1211,7 +1535,7 @@ var CAPTIONS={
   bowling:{title:'② ボウリング',
     text:'任意形状インポートの応用編。強さ・角度・フック回転を決めて投げてください。ピンの連鎖衝突がソルバの腕の見せ所です。'},
   drop:{title:'③ 立方体を落とす',
-    text:'重力のある空間で、ランダムな姿勢と回転を与えた立方体を少し高いところから落とします。地面にぶつかって跳ね、転がり、滑って、静止するまでを見てください。現代ソルバではサイコロ、当時風ソルバではテクスチャなしの素ポリゴンになります。'}
+    text:'重力のある空間で、ランダムな姿勢と回転を与えた立方体を少し高いところから落とします。地面にぶつかって跳ね、転がり、滑って、静止するまでを見てください。現代版・改善版ではサイコロ、当時風ではテクスチャなしの素ポリゴンになります。'}
 };
 var CAMERAS={
   zero:{target:v3(0,0,0),yaw:0.65,pitch:0.40,dist:13.5},
@@ -1424,7 +1748,7 @@ function buildDrop(){
       new THREE.MeshBasicMaterial({color:0x8fb4e8}));
     tick.position.set(-2.4+0.18,i,-1.6);worldGroup.add(tick);
   }
-  dropBoxBody=addBody({name:(solverMode==='modern')?'サイコロ（立方体）':'立方体（素ポリゴン）',
+  dropBoxBody=addBody({name:(solverMode!=='old')?'サイコロ（立方体）':'立方体（素ポリゴン）',
     type:'box',dims:{w:1.2,h:1.2,d:1.2},mass:4,appearance:'dropCube',
     pos:v3(0,prm.height,0),color:0xf8f6ef,friction:prm.mu,restitution:prm.rest,triCount:12});
   resetDropState(true);
@@ -1434,7 +1758,7 @@ function buildDrop(){
 function applyDropAppearance(){
   var el=document.getElementById('diceResult');
   if(!dropBoxBody||!dropBoxBody.mesh){if(el)el.classList.remove('show');return;}
-  var modern=(solverMode==='modern');
+  var modern=(solverMode!=='old'); // 現代版・改善版はサイコロ、当時風だけ素ポリゴン
   var mesh=dropBoxBody.mesh;
   mesh.material=modern?mesh.userData.diceMats:mesh.userData.plainMat;
   if(mesh.userData.edgeMat)mesh.userData.edgeMat.opacity=modern?0.16:0.7;
@@ -1450,7 +1774,7 @@ function updateDiceResult(){
   var b=dropBoxBody;
   var atRest=b&&(b.sleeping||
     (b.pos.y<0.75&&b.vel.lengthSq()<0.0025&&b.angVel.lengthSq()<0.01));
-  if(preset!=='drop'||solverMode!=='modern'||!atRest){
+  if(preset!=='drop'||solverMode==='old'||!atRest){
     el.classList.remove('show');return;
   }
   var best=null,bestDot=-Infinity;
@@ -1470,6 +1794,7 @@ var selected=null;
 function loadPreset(name){
   preset=name;
   bodies=[];planes=[];contacts=[];simTime=0;
+  modeStats={old:{fps:null,checks:null},modern:{fps:null,checks:null},improved:{fps:null,checks:null}};
   ballBody=null;dropBoxBody=null;
   clearGroup(worldGroup);clearGroup(bodyGroup);
   Object.keys(bboxHelpers).forEach(function(k){helperGroup.remove(bboxHelpers[k]);});
@@ -1532,19 +1857,57 @@ $('timeScale').addEventListener('input',function(){
 });
 
 var SOLVER_NOTES={
-  modern:'現代ソルバ: 接触点を20回反復して解き、めり込みを位置補正し、摩擦と静止判定で安定させます。物体が積み上がっても震えません。',
-  old:'当時風ソルバ: 反復1回、位置補正と摩擦は弱め、静止判定なし。着地した立方体やピンが震え・めり込み、エネルギーが増えて破綻しやすくなります（当時の再現）。'
+  modern:'現代版: 接触点を20回反復して解き、めり込みを位置補正し、摩擦と静止判定で安定させます。ピンは凸多面体のまま厳密に判定するので、ピン同士が当たると重くなります。',
+  improved:'改善版: 安定化の仕組みは現代版と同じで、判定だけを軽くしました。ピンの見た目はそのまま、物理形状だけカプセル3個に近似して接触を解析的に求めます。早期棄却・辺方向の重複除去・追いつきステップ制限も併用。ボウリングで現代版とFPS・判定回数を見比べてください。',
+  old:'当時風: 反復1回、位置補正と摩擦は弱め、静止判定なし。着地した立方体やピンがぷるぷる震え・めり込み、エネルギーが増えて破綻しやすくなります（当時の再現）。下の注記が、その症状ごとの「対応アルゴリズム」です。'
 };
+/* ぷるぷるの症状 → それを直すアルゴリズム。当時風では「不足」として、
+   現代版・改善版では「適用中」として同じ対応表を見せる。 */
+var ALGO_MAP=[
+  {symptom:'接触が震える・収束しない',algo:'Sequential Impulse の反復',detail:'現代版・改善版は接触を20回反復して解く（当時風は1回）'},
+  {symptom:'めり込みが戻らない',algo:'Baumgarte安定化＋位置補正',detail:'めり込み量に比例した速度バイアスと positional correction で押し戻す'},
+  {symptom:'すべり続ける・止まらない',algo:'Coulomb摩擦のクランプ',detail:'摩擦インパルスを μ×法線インパルス 以下に制限して滑りを止める'},
+  {symptom:'静止しても微振動する',algo:'sleeping（静止スリープ）と slop',detail:'十分遅くなったら静止扱いにし、小さなめり込みは許容して震えを断つ'},
+  {symptom:'高速で突き抜ける・不安定',algo:'substepping（時間分割）',detail:'1フレームを4分割して判定し、速い物体のすり抜けを防ぐ'}
+];
+function renderAlgoNote(){
+  var el=$('algoNote');
+  if(solverMode==='old'){
+    el.className='oldMode';
+    el.innerHTML='<p class="algoTitle">当時風でぷるぷるする理由 → 対応するアルゴリズム（現代版・改善版で適用）</p>'+
+      '<div class="algoGrid">'+ALGO_MAP.map(function(m){
+        return '<div class="algoItem"><b>'+m.symptom+'</b><span class="arrow">→</span>'+
+          '<span class="algoName">'+m.algo+'</span><br><span style="color:var(--sub)">'+m.detail+'</span></div>';
+      }).join('')+'</div>';
+  }else{
+    el.className='';
+    el.innerHTML='<p class="algoTitle">'+SOLVERS[solverMode].label+'で適用中の安定化アルゴリズム</p>'+
+      '<div class="algoChips">'+ALGO_MAP.map(function(m){
+        return '<span>'+m.algo+'</span>';
+      }).join('')+'</div>';
+  }
+}
 function setSolver(mode){
   solverMode=mode;
   $('solverModern').setAttribute('aria-pressed',mode==='modern'?'true':'false');
+  $('solverImproved').setAttribute('aria-pressed',mode==='improved'?'true':'false');
   $('solverOld').setAttribute('aria-pressed',mode==='old'?'true':'false');
   $('solverNote').textContent=SOLVER_NOTES[mode];
-  if(mode==='modern')bodies.forEach(function(b){/* 睡眠は接触判定で再開 */});
-  else bodies.forEach(function(b){b.wake();});
+  renderAlgoNote();
+  var cn=$('computeNote');
+  if(cn){
+    cn.textContent=(mode==='improved')
+      ?'改善版では「詳細判定」の意味が変わります。ピンは見た目そのままで物理形状だけカプセル3個に近似し、ピン同士は線分間距離9回、ボールとピンは3回の解析計算で接触を求めます（三角形ペアならピン同士で220×220=48,400回）。上の総当たりは当時方式の三角形ペア数、下のバーと表は改善版で実際に走る解析判定の回数です。近似の代償として、ピンの底面の平らさや首のくびれの当たり方は少し丸くなります。ソルバを切り替えて同じ場面を動かすと、表に各ソルバの実測FPSと判定回数が残ります。'
+      :'数字は直近の衝突判定1回分です。総当たりは全ペアについて「三角形数 × 三角形数」を合計した値で、絞り込み後はバウンディングボックスが重なった候補ペアだけの合計です。実際に詳細判定するのはそのうち静止していないペアだけで、静止した物体同士はさらに省かれます。当時は候補ペアごとに三角形同士の点・線・面判定を全部やっていました（激重）。現代版は凸コライダーで接触点だけを求め、代わりに判定をサブステップ分繰り返して接触を何度も反復し、安定性を買っています。減らす所と使う所の配分が設計です。ソルバを切り替えてボウリングを投げると、上の表に各ソルバの実測FPSと判定回数が残ります。';
+  }
+  if(mode==='old')bodies.forEach(function(b){b.wake();});
+  /* 現代版・改善版では睡眠を維持する（寝ている物体は消えず、接近・衝突・
+     支持の変化で起こる）。切替直後から計算量パネルに実測を出すため判定し直す。 */
+  if(bodies.length)contacts=detectContacts();
   applyDropAppearance(); // ③の見た目も即座に切り替える
 }
 $('solverModern').addEventListener('click',function(){setSolver('modern');});
+$('solverImproved').addEventListener('click',function(){setSolver('improved');});
 $('solverOld').addEventListener('click',function(){setSolver('old');});
 
 document.querySelectorAll('input[name=inertiaMode]').forEach(function(r){
@@ -1791,6 +2154,22 @@ function syncMeshes(){
 }
 
 var fpsEMA=60,lastHud=0,lastGraph=0;
+/* ソルバごとの実測（そのモードで動かしたときのFPSと詳細判定回数の移動平均）。
+   切り替えて同じ場面を動かすと、現代版と改善版を並べて比べられる。 */
+var modeStats={old:{fps:null,checks:null},modern:{fps:null,checks:null},improved:{fps:null,checks:null}};
+function updateModeCompare(triFiltered){
+  var ms=modeStats[solverMode];
+  ms.fps=(ms.fps==null)?fpsEMA:ms.fps*0.75+fpsEMA*0.25;
+  ms.checks=(ms.checks==null)?triFiltered:ms.checks*0.75+triFiltered*0.25;
+  ['old','modern','improved'].forEach(function(m){
+    var row=$('mc-'+m);if(!row)return;
+    row.className=(m===solverMode)?'current':'';
+    var st=modeStats[m];
+    row.querySelector('[data-k=fps]').textContent=(st.fps==null)?'未計測':Math.round(st.fps)+' FPS';
+    row.querySelector('[data-k=ms]').textContent=(st.fps==null)?'–':(1000/Math.max(st.fps,1)).toFixed(1)+' ms';
+    row.querySelector('[data-k=checks]').textContent=(st.checks==null)?'–':Math.round(st.checks).toLocaleString()+' 回';
+  });
+}
 /* 計算量パネル: 全て直近の衝突判定1回分の実測・実データからの計算 */
 function updateComputePanel(){
   var N=bodies.length;
@@ -1816,6 +2195,14 @@ function updateComputePanel(){
     (1000/Math.max(fpsEMA,1)).toFixed(1)+' <small>ms</small>';
   $('ccTriBrute').innerHTML=triBrute.toLocaleString()+' <small>回</small>';
   $('ccTriFiltered').innerHTML=triFiltered.toLocaleString()+' <small>回</small>';
+  if(solverMode==='improved'){
+    $('ccHeroTitle').textContent='詳細判定の削減率（カプセル近似）';
+    $('ccFilteredLabel').textContent='カプセル近似後（解析判定）';
+  }else{
+    $('ccHeroTitle').textContent='三角形ペア判定の削減率';
+    $('ccFilteredLabel').textContent='バウンディングボックス後';
+  }
+  updateModeCompare(triFiltered);
   $('ccBarBrute').style.width=(triBrute>0?100:0)+'%';
   $('ccBarFiltered').style.width=(triBrute>0&&triFiltered>0)
     ?Math.max(Math.min(triFiltered/triBrute*100,100),0.8)+'%':'0%';
@@ -1829,7 +2216,9 @@ function updateComputePanel(){
       $('ccRatio').textContent='候補ペアなし。三角形判定は1回も走っていません';
     }else if(triBrute>triFiltered){
       var ratio=triBrute/triFiltered;
-      $('ccRatio').textContent='バウンディングボックスで絞り込むと約 '+
+      $('ccRatio').textContent=(solverMode==='improved'
+          ?'カプセル近似＋絞り込みで約 '
+          :'バウンディングボックスで絞り込むと約 ')+
         ratio.toLocaleString('ja-JP',{maximumFractionDigits:ratio<10?1:0})+' 分の1';
     }else{
       $('ccRatio').textContent='いまは全ペアが候補に入っています';
@@ -1894,12 +2283,14 @@ function frame(now){
     if(dtReal>0)fpsEMA=fpsEMA*0.92+(1/Math.max(dtReal,1e-4))*0.08;
     if(playing){
       accum+=dtReal*timeScale;
-      var step=1/60,guard=0;
-      while(accum>=step&&guard<4){
+      /* 改善版は追いつきを2ステップまでに制限し、重い場面でも
+         「遅れを取り戻そうとしてさらに重くなる」悪循環を断つ（時間は少し遅れる）。 */
+      var step=1/60,guard=0,maxSteps=(solverMode==='improved')?2:4;
+      while(accum>=step&&guard<maxSteps){
         physicsStep(step);
         accum-=step;guard++;
       }
-      if(guard>=4)accum=0;
+      if(guard>=maxSteps)accum=0;
       // NaN / 無限遠ガード
       var broken=bodies.some(function(b){
         return !isFinite(b.pos.x+b.pos.y+b.pos.z+b.vel.x+b.vel.y+b.vel.z)||b.pos.length()>200;
