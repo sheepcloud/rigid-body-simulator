@@ -153,6 +153,7 @@ h2 .tag{font-size:12px;color:var(--accent2);font-weight:700;margin-left:6px}
   width:100%;background:var(--btn);color:var(--btn-ink);border:1.5px solid var(--line);
   border-radius:11px;font-size:15.5px;font-weight:700;padding:10px;margin-top:8px;
 }
+.bigAction.resetAction{background:var(--accent2);color:#04211e}
 .seedRow{display:grid;grid-template-columns:118px 1fr auto;align-items:center;gap:10px;margin-top:12px}
 .seedRow label{font-size:14.5px}
 .seedRow input{
@@ -295,11 +296,11 @@ table.state th:first-child,table.state td:first-child{text-align:left;color:var(
     <div id="errorBox" role="alert"></div>
   </div>
 
-  <section id="solverBar" aria-label="ソルバ比較">
-    <div class="solverHead"><h2>ソルバ比較</h2><span class="tag">ここが本題</span></div>
-    <div class="seg" role="group" aria-label="ソルバ">
-      <button type="button" id="solverOld" class="old" aria-pressed="false">当時風<small>反復1回・補正弱・摩擦弱 → ぷるぷる震える</small></button>
-      <button type="button" id="solverModern" aria-pressed="true">現代版<small>反復20回・めり込み補正・摩擦・静止安定化</small></button>
+  <section id="solverBar" aria-label="衝突計算の比較">
+    <div class="solverHead"><h2>衝突計算：</h2><span class="tag">ここが本題</span></div>
+    <div class="seg" role="group" aria-label="衝突計算">
+      <button type="button" id="solverOld" class="old" aria-pressed="false">当時風<small>衝突計算は1回だけ・補正弱・摩擦弱 → ぷるぷる震える</small></button>
+      <button type="button" id="solverModern" aria-pressed="true">現代版<small>衝突計算を20回繰り返す・めり込み補正・摩擦・静止安定化</small></button>
       <button type="button" id="solverImproved" class="improved" aria-pressed="false">改善版<small>現代版＋ピンをカプセル近似して高速化</small></button>
     </div>
     <p class="note" id="solverNote"></p>
@@ -325,6 +326,7 @@ table.state th:first-child,table.state td:first-child{text-align:left;color:var(
         <div class="sliderRow"><label for="throwSpin">フック回転</label>
           <input type="range" id="throwSpin" min="-6" max="6" step="0.5" value="2"><output id="throwSpinOut" class="mono"></output></div>
         <button type="button" class="bigAction" id="throwBtn">🎳 投げる</button>
+        <button type="button" class="bigAction resetAction" id="bowlingResetBtn">↺ ピンとボールをリセット</button>
         <button type="button" class="subAction" id="slowBtn">🐢 スローモーションで投げる（×0.15）</button>
       </div>
       <div id="ctlDrop" hidden>
@@ -344,7 +346,7 @@ table.state th:first-child,table.state td:first-child{text-align:left;color:var(
           <button type="button" id="dropSeedBtn">このシードで落とす</button>
         </div>
         <p class="note mono" id="dropInfo"></p>
-        <p class="note">姿勢と回転の向きはシードで決まります。同じシードなら何度でも同じ落下を再現できるので、当時風／現代ソルバで着地の震え・めり込み・静止の安定性を見比べられます。高さと回転の強さは次に落とすときに、μ と反発係数はすぐに反映されます。</p>
+        <p class="note">姿勢と回転の向きはシードで決まります。同じシードなら何度でも同じ落下を再現できるので、当時風／現代版の衝突計算で着地の震え・めり込み・静止の安定性を見比べられます。高さと回転の強さは次に落とすときに、μ と反発係数はすぐに反映されます。</p>
       </div>
     </section>
 
@@ -369,12 +371,12 @@ table.state th:first-child,table.state td:first-child{text-align:left;color:var(
         <div class="stat"><div class="k">全ペア数 N(N−1)/2</div><div class="v mono" id="ccAllPairs">–</div></div>
         <div class="stat"><div class="k">候補ペア（AABB重なり）</div><div class="v mono" id="ccCandidates">–</div></div>
         <div class="stat"><div class="k">接触ペア / 接触点</div><div class="v mono compact" id="ccContacts">–</div></div>
-        <div class="stat"><div class="k">ソルバ反復 × サブステップ（<span id="ccSolverMode">現代</span>）</div><div class="v mono compact" id="ccSolver">–</div></div>
+        <div class="stat"><div class="k">衝突計算の反復 × サブステップ（<span id="ccSolverMode">現代</span>）</div><div class="v mono compact" id="ccSolver">–</div></div>
         <div class="stat"><div class="k">FPS / フレーム時間</div><div class="v mono compact" id="ccFps">–</div></div>
       </div>
-      <div id="modeCompare" aria-label="ソルバ別 実測比較">
+      <div id="modeCompare" aria-label="衝突計算別 実測比較">
         <table class="mono">
-          <thead><tr><th>ソルバ別 実測</th><th>FPS</th><th>フレーム時間</th><th>詳細判定 / 1回</th></tr></thead>
+          <thead><tr><th>衝突計算別 実測</th><th>FPS</th><th>フレーム時間</th><th>詳細判定 / 1回</th></tr></thead>
           <tbody>
             <tr id="mc-old"><td>当時風</td><td data-k="fps">未計測</td><td data-k="ms">–</td><td data-k="checks">–</td></tr>
             <tr id="mc-modern"><td>現代版</td><td data-k="fps">未計測</td><td data-k="ms">–</td><td data-k="checks">–</td></tr>
@@ -382,7 +384,7 @@ table.state th:first-child,table.state td:first-child{text-align:left;color:var(
           </tbody>
         </table>
       </div>
-      <p class="note" id="computeNote">数字は直近の衝突判定1回分です。総当たりは全ペアについて「三角形数 × 三角形数」を合計した値で、絞り込み後はバウンディングボックスが重なった候補ペアだけの合計です。実際に詳細判定するのはそのうち静止していないペアだけで、静止した物体同士はさらに省かれます。当時は候補ペアごとに三角形同士の点・線・面判定を全部やっていました（激重）。現代版は凸コライダーで接触点だけを求め、代わりに判定をサブステップ分繰り返して接触を何度も反復し、安定性を買っています。減らす所と使う所の配分が設計です。ソルバを切り替えてボウリングを投げると、上の表に各ソルバの実測FPSと判定回数が残ります。</p>
+      <p class="note" id="computeNote">数字は直近の衝突判定1回分です。総当たりは全ペアについて「三角形数 × 三角形数」を合計した値で、絞り込み後はバウンディングボックスが重なった候補ペアだけの合計です。実際に詳細判定するのはそのうち静止していないペアだけで、静止した物体同士はさらに省かれます。当時は候補ペアごとに三角形同士の点・線・面判定を全部やっていました（激重）。現代版は凸コライダーで接触点だけを求め、代わりに判定をサブステップ分繰り返して接触を何度も反復し、安定性を買っています。減らす所と使う所の配分が設計です。衝突計算の方式を切り替えてボウリングを投げると、上の表に各方式の実測FPSと判定回数が残ります。</p>
       </div>
     </details>
 
@@ -445,7 +447,7 @@ table.state th:first-child,table.state td:first-child{text-align:left;color:var(
         <span><i style="background:#7db4ff"></i>|ΣP| = <b class="mono" id="totP">–</b></span>
         <span><i style="background:#39d0c4"></i>運動エネルギー = <b class="mono" id="totE">–</b></span>
       </div>
-      <p class="note">無重力・壁なしなら ΣP は保存されるはず。当時風ソルバでは、衝突のたびにエネルギーが増減して破綻の芽になります。</p>
+      <p class="note">無重力・壁なしなら ΣP は保存されるはず。当時風の衝突計算では、衝突のたびにエネルギーが増減して破綻の芽になります。</p>
       </div>
     </details>
 
@@ -463,7 +465,7 @@ table.state th:first-child,table.state td:first-child{text-align:left;color:var(
           <tr><td>変わらないもの</td><td style="text-align:left"><b>x, q, P, L, I</b> という剛体のステートそのもの</td></tr>
         </tbody>
       </table>
-      <p class="note">「当たったかどうかを厳密に知ること」と「自然に跳ね返らせること」は別問題だった——それが不完全燃焼の正体で、現代のソルバが肩代わりしている部分です。</p>
+      <p class="note">「当たったかどうかを厳密に知ること」と「自然に跳ね返らせること」は別問題だった——それが不完全燃焼の正体で、現代の衝突計算が肩代わりしている部分です。</p>
       </div>
     </details>
   </aside>
@@ -1533,7 +1535,7 @@ var CAPTIONS={
   zero:{title:'① 無重力の立方体と三角柱',
     text:'当時のメイン画面。初期運動量 P と角運動量 L を与えた物体が漂い、回転しながら衝突します。透明な箱の壁で跳ね返ります。'},
   bowling:{title:'② ボウリング',
-    text:'任意形状インポートの応用編。強さ・角度・フック回転を決めて投げてください。ピンの連鎖衝突がソルバの腕の見せ所です。'},
+    text:'任意形状インポートの応用編。強さ・角度・フック回転を決めて投げてください。ピンが次々と倒れる連鎖衝突の計算が見せ所です。'},
   drop:{title:'③ 立方体を落とす',
     text:'重力のある空間で、ランダムな姿勢と回転を与えた立方体を少し高いところから落とします。地面にぶつかって跳ね、転がり、滑って、静止するまでを見てください。現代版・改善版ではサイコロ、当時風ではテクスチャなしの素ポリゴンになります。'}
 };
@@ -1673,6 +1675,11 @@ function buildBowling(){
         color:0xf7f4ec,friction:0.42,restitution:0.32,triCount:220});
     }
   }
+  // リセット用にボールとピン10本の初期配置を覚えておく
+  bodies.forEach(function(b){
+    b.homePos=b.pos.clone();
+    b.homeQuat=b.quat.clone();
+  });
 }
 
 /* シード付き乱数（mulberry32）: 同じシードで同じ姿勢・回転を再現する */
@@ -1857,14 +1864,14 @@ $('timeScale').addEventListener('input',function(){
 });
 
 var SOLVER_NOTES={
-  modern:'現代版: 接触点を20回反復して解き、めり込みを位置補正し、摩擦と静止判定で安定させます。ピンは凸多面体のまま厳密に判定するので、ピン同士が当たると重くなります。',
+  modern:'現代版: 衝突の計算を20回繰り返し、めり込みを位置補正し、摩擦と静止判定で安定させます。ピンは凸多面体のまま厳密に判定するので、ピン同士が当たると重くなります。',
   improved:'改善版: 安定化の仕組みは現代版と同じで、判定だけを軽くしました。ピンの見た目はそのまま、物理形状だけカプセル3個に近似して接触を解析的に求めます。早期棄却・辺方向の重複除去・追いつきステップ制限も併用。ボウリングで現代版とFPS・判定回数を見比べてください。',
-  old:'当時風: 反復1回、位置補正と摩擦は弱め、静止判定なし。着地した立方体やピンがぷるぷる震え・めり込み、エネルギーが増えて破綻しやすくなります（当時の再現）。下の注記が、その症状ごとの「対応アルゴリズム」です。'
+  old:'当時風: 衝突の計算は1回だけ、位置補正と摩擦は弱め、静止判定なし。着地した立方体やピンがぷるぷる震え・めり込み、エネルギーが増えて破綻しやすくなります（当時の再現）。下の注記が、その症状ごとの「対応アルゴリズム」です。'
 };
 /* ぷるぷるの症状 → それを直すアルゴリズム。当時風では「不足」として、
    現代版・改善版では「適用中」として同じ対応表を見せる。 */
 var ALGO_MAP=[
-  {symptom:'接触が震える・収束しない',algo:'Sequential Impulse の反復',detail:'現代版・改善版は接触を20回反復して解く（当時風は1回）'},
+  {symptom:'接触が震える・収束しない',algo:'Sequential Impulse（衝突計算の反復）',detail:'現代版・改善版は衝突の計算を20回繰り返す（当時風は1回だけ）'},
   {symptom:'めり込みが戻らない',algo:'Baumgarte安定化＋位置補正',detail:'めり込み量に比例した速度バイアスと positional correction で押し戻す'},
   {symptom:'すべり続ける・止まらない',algo:'Coulomb摩擦のクランプ',detail:'摩擦インパルスを μ×法線インパルス 以下に制限して滑りを止める'},
   {symptom:'静止しても微振動する',algo:'sleeping（静止スリープ）と slop',detail:'十分遅くなったら静止扱いにし、小さなめり込みは許容して震えを断つ'},
@@ -1897,8 +1904,8 @@ function setSolver(mode){
   var cn=$('computeNote');
   if(cn){
     cn.textContent=(mode==='improved')
-      ?'改善版では「詳細判定」の意味が変わります。ピンは見た目そのままで物理形状だけカプセル3個に近似し、ピン同士は線分間距離9回、ボールとピンは3回の解析計算で接触を求めます（三角形ペアならピン同士で220×220=48,400回）。上の総当たりは当時方式の三角形ペア数、下のバーと表は改善版で実際に走る解析判定の回数です。近似の代償として、ピンの底面の平らさや首のくびれの当たり方は少し丸くなります。ソルバを切り替えて同じ場面を動かすと、表に各ソルバの実測FPSと判定回数が残ります。'
-      :'数字は直近の衝突判定1回分です。総当たりは全ペアについて「三角形数 × 三角形数」を合計した値で、絞り込み後はバウンディングボックスが重なった候補ペアだけの合計です。実際に詳細判定するのはそのうち静止していないペアだけで、静止した物体同士はさらに省かれます。当時は候補ペアごとに三角形同士の点・線・面判定を全部やっていました（激重）。現代版は凸コライダーで接触点だけを求め、代わりに判定をサブステップ分繰り返して接触を何度も反復し、安定性を買っています。減らす所と使う所の配分が設計です。ソルバを切り替えてボウリングを投げると、上の表に各ソルバの実測FPSと判定回数が残ります。';
+      ?'改善版では「詳細判定」の意味が変わります。ピンは見た目そのままで物理形状だけカプセル3個に近似し、ピン同士は線分間距離9回、ボールとピンは3回の解析計算で接触を求めます（三角形ペアならピン同士で220×220=48,400回）。上の総当たりは当時方式の三角形ペア数、下のバーと表は改善版で実際に走る解析判定の回数です。近似の代償として、ピンの底面の平らさや首のくびれの当たり方は少し丸くなります。衝突計算の方式を切り替えて同じ場面を動かすと、表に各方式の実測FPSと判定回数が残ります。'
+      :'数字は直近の衝突判定1回分です。総当たりは全ペアについて「三角形数 × 三角形数」を合計した値で、絞り込み後はバウンディングボックスが重なった候補ペアだけの合計です。実際に詳細判定するのはそのうち静止していないペアだけで、静止した物体同士はさらに省かれます。当時は候補ペアごとに三角形同士の点・線・面判定を全部やっていました（激重）。現代版は凸コライダーで接触点だけを求め、代わりに判定をサブステップ分繰り返して接触を何度も反復し、安定性を買っています。減らす所と使う所の配分が設計です。衝突計算の方式を切り替えてボウリングを投げると、上の表に各方式の実測FPSと判定回数が残ります。';
   }
   if(mode==='old')bodies.forEach(function(b){b.wake();});
   /* 現代版・改善版では睡眠を維持する（寝ている物体は消えず、接近・衝突・
@@ -1981,6 +1988,29 @@ function throwBall(){
   selectBody(ballBody);
   setPlaying(true);
 }
+/* ボウリングのリセット: 場面を作り直さず、ボールとピンだけを初期配置へ戻す。
+   投球スライダー・ソルバ・カメラ・実測表はそのまま保持される。 */
+function resetBowling(){
+  if(preset!=='bowling')return;
+  errorBox.style.display='none';
+  bodies.forEach(function(b){
+    if(b.homePos)b.pos.copy(b.homePos);
+    if(b.homeQuat)b.quat.copy(b.homeQuat);else b.quat.identity();
+    b.vel.set(0,0,0);
+    b.angVel.set(0,0,0);
+    b.wake();
+    b.sleepSupport=[];
+    updateWorld(b);
+  });
+  contacts=[];
+  simTime=0;
+  graphHistory.length=0;
+  if(ballBody)selectBody(ballBody);
+  contacts=detectContacts();
+  syncMeshes();
+  setPlaying(true);
+}
+$('bowlingResetBtn').addEventListener('click',resetBowling);
 $('throwBtn').addEventListener('click',function(){
   if(timeScale<0.5){timeScale=1;$('timeScale').value='1';$('timeScaleOut').textContent='×1.00';}
   throwBall();
