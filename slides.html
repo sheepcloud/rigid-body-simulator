@@ -1,0 +1,1943 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>生成AIで卒業研究をやり直す — 忘年会LT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f7f2e9;--ink:#16263f;--ink2:#43536b;--muted:#7a8494;--orange:#e8641b;--orange2:#f59a4c;--line:#e3d9c8;--card:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;min-height:2rem}
+#stage{position:fixed;inset:0}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:5.2vh 5.5vw 9vh;background:radial-gradient(1100px 600px at 88% -10%,#fdeedd 0%,transparent 55%),linear-gradient(160deg,#fffdf8 0%,#f7f2e9 70%,#f3ecdd 100%)}
+.slide.active{display:flex}
+.slide::before{content:"";position:absolute;top:3.4vh;left:5.5vw;width:54px;height:7px;border-radius:4px;background:var(--orange)}
+.kicker{font-size:clamp(11px,1.25vw,15px);font-weight:700;letter-spacing:.22em;color:var(--orange);margin-bottom:1.2vh}
+h1{font-size:clamp(34px,6.2vw,84px);font-weight:900;line-height:1.16}
+h2{font-size:clamp(26px,3.9vw,54px);font-weight:900;line-height:1.25}
+.lead{font-size:clamp(17px,2.3vw,32px);font-weight:700;color:var(--ink2);line-height:1.6}
+.body{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.foot-note{margin-top:3vh;font-size:clamp(14px,1.7vw,23px);font-weight:700;color:var(--ink2)}
+.foot-note b{color:var(--orange)}
+.cover-sub{margin-top:3.2vh;font-size:clamp(18px,2.6vw,36px);font-weight:700;color:var(--orange)}
+.big-quote{font-size:clamp(30px,5vw,68px);font-weight:900;line-height:1.4}
+.big-quote .hl{color:var(--orange)}
+.sub-quote{margin-top:3.4vh;font-size:clamp(17px,2.4vw,33px);font-weight:700;color:var(--ink2);line-height:1.65}
+.cards{display:grid;gap:2vw;margin-top:4vh}
+.cards.c3{grid-template-columns:repeat(3,1fr)}
+.cards.c2{grid-template-columns:repeat(2,1fr)}
+.cards.c5{grid-template-columns:repeat(5,1fr);gap:1.2vw;margin-top:3vh}
+.cards.c5 .card{padding:2.6vh 1.1vw}
+.cards.c5 .card h3{font-size:clamp(16px,1.8vw,25px)}
+.cards.c5 .card li{font-size:clamp(13px,1.35vw,19px)}
+.difficulty-banner{margin-top:3.5vh;background:var(--ink);color:#fff;border-radius:18px;padding:3vh 2.2vw;display:flex;align-items:center;gap:2.5vw;flex-wrap:wrap}
+.difficulty-banner .db-main{font-size:clamp(22px,3vw,42px);font-weight:900}
+.difficulty-banner .db-main b{color:var(--orange2)}
+.difficulty-banner .db-sub{font-size:clamp(14px,1.7vw,23px);font-weight:700;color:#cfe0f2;line-height:1.6}
+.demo-wrap{flex:1;display:flex;flex-direction:column;min-height:0;margin-top:2.2vh}
+.demo-tabs{display:flex;gap:.7vw;flex-wrap:wrap;margin-bottom:1.6vh}
+.demo-tab{background:var(--card);border:1.5px solid var(--line);color:var(--ink2);border-radius:999px;padding:.55em 1.3em;font-weight:900;font-size:clamp(14px,1.6vw,21px);min-height:44px}
+.demo-tab[aria-selected="true"]{background:var(--orange);border-color:var(--orange);color:#fff}
+.demo-wrap .sim{flex:1;min-height:0}
+.sim[hidden]{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:3vh 1.8vw;box-shadow:0 10px 28px rgba(60,45,20,.06)}
+.card h3{font-size:clamp(16px,1.9vw,26px);font-weight:900;margin-bottom:1.6vh}
+.card h3 .tag{color:var(--orange);margin-right:.5em}
+.card ul{list-style:none}
+.card li{font-size:clamp(14px,1.65vw,22px);line-height:1.55;color:var(--ink2);font-weight:500;padding:.45vh 0 .45vh 1.1em;position:relative}
+.card li::before{content:"";position:absolute;left:0;top:1.05em;width:.42em;height:.42em;border-radius:50%;background:var(--orange2)}
+.card .num{font-family:"IBM Plex Mono",monospace;font-size:clamp(26px,3.4vw,48px);font-weight:600}
+.card .num small{font-size:.45em;color:var(--muted)}
+.vs-wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:2.5vw;margin-top:4.5vh}
+.vs-side{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4.5vh 2vw;text-align:center;box-shadow:0 10px 28px rgba(60,45,20,.06)}
+.vs-side .big{font-size:clamp(40px,6vw,84px);font-weight:900}
+.vs-side .cap{margin-top:1vh;font-size:clamp(15px,1.9vw,26px);font-weight:700;color:var(--ink2)}
+.vs-side.hot{border-color:var(--orange);background:#fff6ec}
+.vs-side.hot .big{color:var(--orange)}
+.vs-badge{width:clamp(56px,6vw,88px);height:clamp(56px,6vw,88px);border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:900;font-size:clamp(18px,2vw,28px)}
+.arrow-row{display:flex;align-items:center;gap:2vw;margin-top:5vh}
+.wall{flex:1;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4vh 2vw;text-align:center}
+.wall .w1{font-size:clamp(26px,3.6vw,50px);font-weight:900}
+.wall .w2{margin-top:1vh;color:var(--muted);font-weight:700;font-size:clamp(14px,1.6vw,21px)}
+.wall.hot{border-color:var(--orange);background:#fff6ec}.wall.hot .w1{color:var(--orange)}
+.arrow{font-size:clamp(28px,4vw,54px);color:var(--orange);font-weight:900}
+.timeline{position:relative;margin-top:5vh;height:44vh}
+.tl-marker{position:absolute;top:0;bottom:1vh;left:66.4%;width:22.4%;background:rgba(232,100,27,.10);border:2px dashed var(--orange);border-radius:18px;z-index:0}
+.tl-marker-label{position:absolute;top:-1vh;left:50%;transform:translate(-50%,-100%);white-space:nowrap;background:var(--orange);color:#fff;font-weight:900;font-size:clamp(12px,1.35vw,19px);line-height:1.3;padding:.45em .9em;border-radius:999px;box-shadow:0 8px 20px rgba(232,100,27,.30)}
+.tl-item{z-index:1}
+.timeline .axis{position:absolute;left:-1%;right:-1%;top:52%;height:3px;background:linear-gradient(90deg,var(--line),var(--orange2),var(--orange));transform:rotate(-4deg);transform-origin:left center;border-radius:2px}
+.tl-item{position:absolute;width:10.4%;transform:translateX(-50%)}
+.tl-item .yr{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:clamp(15px,1.9vw,27px);color:var(--orange)}
+.tl-item .nm{font-weight:900;font-size:clamp(11px,1.25vw,17px);line-height:1.35;margin-top:.3vh}
+.tl-item .ds{font-size:clamp(10px,1.05vw,14px);color:var(--ink2);line-height:1.45;margin-top:.3vh;font-weight:500}
+.tl-item .stem{width:2px;background:var(--orange2);margin:.6vh 0}
+.tl-item .dot{width:11px;height:11px;border-radius:50%;border:3px solid var(--orange);background:#fff}
+.tl-item.up{bottom:50%;display:flex;flex-direction:column}
+.tl-item.up .stem{height:5vh;order:4}.tl-item.up .dot{order:5}
+.tl-item.down{top:57%}
+.tl-item.down .stem{height:5vh}
+.tl-item.last .yr{color:var(--ink)}
+.step-head{display:flex;align-items:baseline;gap:1.6vw;flex-wrap:wrap}
+.step-badge{font-family:"IBM Plex Mono",monospace;font-weight:600;color:#fff;background:var(--orange);border-radius:10px;padding:.35em .8em;font-size:clamp(14px,1.7vw,23px);letter-spacing:.08em}
+.step-title{font-size:clamp(13px,1.5vw,20px);font-weight:700;color:var(--muted);letter-spacing:.06em}
+.step-sub{font-size:clamp(22px,3.2vw,44px);font-weight:900;margin-top:1.4vh;line-height:1.3}
+.step-grid{display:grid;grid-template-columns:32% 1fr;gap:2.4vw;margin-top:3.2vh;flex:1;min-height:0}
+.step-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:3vh 1.6vw;box-shadow:0 10px 28px rgba(60,45,20,.06);align-self:start}
+.step-card ul{list-style:none}
+.step-card li{font-size:clamp(15px,1.75vw,24px);font-weight:700;line-height:1.5;padding:.7vh 0;border-bottom:1px dashed var(--line)}
+.step-card li:last-child{border-bottom:none}
+.step-card .sym{font-family:"IBM Plex Mono",monospace;color:var(--orange);font-weight:600;margin-right:.6em}
+.step-card .formula{margin-top:2vh;background:#fdf3e7;border-radius:12px;padding:1.6vh 1vw;font-family:"IBM Plex Mono",monospace;font-size:clamp(14px,1.6vw,22px);line-height:1.9}
+.step-card .callout{margin-top:2vh;font-size:clamp(15px,1.8vw,24px);font-weight:900;color:var(--orange);line-height:1.55}
+.step-card .warn{color:var(--ink2);font-weight:700;font-size:clamp(13px,1.5vw,20px);line-height:1.7;margin-top:1.4vh}
+.chips{display:flex;flex-wrap:wrap;gap:.6vw;margin-top:1vh}
+.chip{border:1.5px solid var(--orange2);background:#fff6ec;border-radius:999px;padding:.35em 1em;font-weight:900;font-size:clamp(13px,1.5vw,20px)}
+.sim{background:#101c2e;border-radius:18px;padding:1.8vh 1.2vw 1.6vh;display:flex;flex-direction:column;min-height:0;box-shadow:0 16px 36px rgba(16,28,46,.25)}
+.sim-head{display:flex;align-items:center;justify-content:space-between;gap:1vw;padding:0 .4vw 1.2vh}
+.sim-label{white-space:nowrap;color:#f5c99b;font-weight:900;font-size:clamp(12px,1.3vw,17px);letter-spacing:.14em}
+.sim-status{max-width:56%;color:#cfe0f2;font-family:"IBM Plex Mono",monospace;font-size:clamp(11px,1.25vw,16px);text-align:right}
+.sim-status b{color:#ffb26b}
+.sim canvas{flex:1;width:100%;min-height:0;border-radius:12px;background:radial-gradient(700px 420px at 50% 38%,#1b2c47 0%,#101c2e 75%);touch-action:none;cursor:grab}
+.sim canvas:active{cursor:grabbing}
+.sim-stats{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:1.1vh .4vw 0}
+.sim-stat{background:#1a2a42;border:1px solid #2b405e;border-radius:9px;padding:6px 9px;min-width:0}
+.sim-stat span{display:block;color:#9fb6cf;font-size:clamp(10px,.95vw,11.5px);font-weight:700;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sim-stat b{font-family:"IBM Plex Mono",monospace;color:#ffd9ae;font-size:clamp(14px,1.55vw,21px);font-weight:600}
+.sim-stat.active{border-color:var(--orange);background:#33241a}
+.sim-stats-note{grid-column:1/-1;color:#9fb6cf;font-size:clamp(11px,1.15vw,14px);font-weight:700;line-height:1.5}
+.sim-stats-note b{color:#ffb26b;font-family:"IBM Plex Mono",monospace}
+.sim-slider{display:inline-flex;align-items:center;gap:.55em;color:#cfe0f2;font-weight:700;font-size:clamp(12px,1.35vw,17px);min-height:38px}
+.sim-slider input[type=range]{width:clamp(90px,11vw,170px);accent-color:var(--orange);min-height:38px}
+.sim-slider b{font-family:"IBM Plex Mono",monospace;color:#ffd9ae;min-width:1.6em;text-align:right}
+.sim-btn[aria-pressed="false"]{opacity:.62}
+.sim[data-sim="2"] .sim-head{padding-bottom:.7vh}
+.sim[data-sim="2"] .sim-stats{grid-template-columns:repeat(3,1fr);gap:5px;padding-top:.7vh}
+.sim[data-sim="2"] .sim-stat{padding:4px 9px}
+.sim[data-sim="2"] .sim-stat b{font-size:clamp(13px,1.35vw,18px)}
+.sim[data-sim="2"] .sim-foot{gap:5px;padding-top:.6vh}
+.sim[data-sim="2"] .sim-btn{padding:.3em .62em;font-size:clamp(11px,1.05vw,14px);min-height:32px}
+.sim[data-sim="2"] .sim-readout{font-size:clamp(11px,1.05vw,13.5px);line-height:1.35;margin-left:0;text-align:left}
+.sim[data-sim="2"] .sim-btn[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:#fff;opacity:1}
+.sim[data-sim="2"] .sim-status{max-width:78%}
+.sim-btn[data-act="force"]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.step-card.compact{padding:1.8vh 1.4vw}
+.step-card.compact .warn{font-size:clamp(12px,1.25vw,17px);line-height:1.55}
+.step-grid:has(>.sim[data-sim="2"]){grid-template-rows:minmax(0,1fr)}
+.sim[data-sim="2"]{padding:1.2vh 1vw 1vh;min-height:0}
+.step-card.compact li{padding:.45vh 0}
+.step-card.compact .formula{margin-top:1.4vh;padding:1.2vh 1vw;line-height:1.65}
+.step-card.compact .callout{margin-top:1.4vh}
+.step-card.compact .warn{margin-top:1vh}
+.sim-group{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sim-group-label{color:#9fb6cf;font-weight:900;font-size:clamp(11px,1.2vw,15px);white-space:nowrap}
+.sim-foot{display:flex;align-items:center;gap:.7vw;flex-wrap:wrap;padding:1.4vh .4vw 0}
+.sim-btn{background:#22344f;color:#eaf1fa;border:1px solid #38506f;border-radius:10px;padding:.55em 1.1em;font-weight:700;font-size:clamp(12px,1.35vw,17px);min-height:38px}
+.sim-btn:hover{background:#2b4060}
+.sim-btn.primary{background:var(--orange);border-color:var(--orange);color:#fff}
+.sim-readout{margin-left:auto;color:#9fb6cf;font-family:"IBM Plex Mono",monospace;font-size:clamp(11px,1.2vw,15px);line-height:1.5;text-align:right}
+.sim-readout b{color:#ffd9ae;font-weight:600}
+.formula-grid{display:grid;grid-template-columns:44% 1fr;gap:3vw;margin-top:3.5vh;flex:1;min-height:0;align-items:center}
+.diagram{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:2vh 1.5vw;box-shadow:0 10px 28px rgba(60,45,20,.06)}
+.diagram svg{width:100%;height:auto;display:block}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em}
+.frac .top{border-bottom:2.5px solid currentColor;padding:0 .35em .08em}
+.frac .bot{padding:.08em .35em 0}
+.big-formula{font-family:"IBM Plex Mono",monospace;font-size:clamp(17px,2.35vw,34px);line-height:1.5;font-weight:600}
+.big-formula .j{color:var(--orange)}
+.legend{margin-top:2.4vh;color:var(--ink2);font-weight:700;font-size:clamp(13px,1.5vw,20px);line-height:1.8}
+.update{margin-top:2.6vh;background:#fdf3e7;border-radius:14px;padding:2vh 1.4vw;font-family:"IBM Plex Mono",monospace;font-size:clamp(14px,1.8vw,26px);line-height:2}
+.update .j{color:var(--orange);font-weight:600}
+.demo-btn{display:inline-flex;align-items:center;gap:.7em;margin-top:4vh;background:var(--orange);color:#fff;text-decoration:none;font-weight:900;font-size:clamp(17px,2.2vw,30px);padding:.85em 1.7em;border-radius:16px;box-shadow:0 14px 30px rgba(232,100,27,.32);min-height:44px}
+.demo-btn small{font-family:"IBM Plex Mono",monospace;font-weight:400;font-size:.62em;opacity:.9}
+.demo-menu{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vw;margin-top:3.2vh;min-height:0}
+.demo-item{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:2.6vh 1.5vw;box-shadow:0 10px 28px rgba(60,45,20,.06);display:flex;flex-direction:column}
+.demo-item h3{font-size:clamp(19px,2.2vw,31px);font-weight:900;margin-bottom:2vh}
+.demo-item h3 .tag{color:var(--orange);font-family:"IBM Plex Mono",monospace;font-size:.72em;margin-right:.6em}
+.contrast-label{display:block;font-size:clamp(11px,1.1vw,14px);font-weight:900;letter-spacing:.18em;margin-bottom:.5vh}
+.then{color:var(--ink2);font-size:clamp(14px,1.55vw,21px);font-weight:500;line-height:1.55}
+.then .contrast-label{color:var(--muted)}
+.contrast-arrow{color:var(--orange);font-weight:900;font-size:clamp(18px,2vw,27px);line-height:1;margin:1.4vh 0}
+.now{font-size:clamp(15px,1.7vw,23px);font-weight:900;line-height:1.55}
+.now .contrast-label{color:var(--orange)}
+.demo-extra{margin-top:auto;padding-top:1.8vh}
+.demo-extra span{display:inline-block;background:#fdf3e7;border-radius:999px;padding:.4em .9em;font-size:clamp(12px,1.3vw,17px);font-weight:900;color:var(--ink2);line-height:1.45}
+.demo-extra b{color:var(--orange);font-family:"IBM Plex Mono",monospace}
+.algo-scroll{flex:1;min-height:0;overflow-y:auto;margin-top:1.8vh;padding-right:.3vw}
+.algo-head,.algo-row{display:grid;grid-template-columns:minmax(180px,30%) 44px 1fr;align-items:center;column-gap:1vw}
+.algo-head{padding:0 1.4vw .9vh;color:var(--muted);font-size:clamp(11px,1.15vw,15px);font-weight:900;letter-spacing:.16em}
+.algo-head span:nth-child(2){grid-column:3}
+.algo-row{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1vh 1.4vw;margin-bottom:.8vh;box-shadow:0 6px 18px rgba(60,45,20,.05)}
+.algo-symptom{font-size:clamp(15px,1.7vw,23px);font-weight:900;line-height:1.35}
+.algo-arrow{color:var(--orange);font-weight:900;font-size:clamp(18px,2vw,27px);text-align:center}
+.algo-name{font-size:clamp(15px,1.7vw,23px);font-weight:900;line-height:1.35}
+.algo-name .en{font-family:"IBM Plex Mono",monospace;color:var(--orange);font-weight:600}
+.algo-desc{margin-top:.2vh;color:var(--ink2);font-size:clamp(12px,1.25vw,16px);font-weight:500;line-height:1.4}
+#progress{position:fixed;left:0;bottom:0;height:5px;background:var(--orange);z-index:40;transition:width .25s}
+#controls{z-index:44;position:fixed;right:18px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:flex;gap:8px}
+.ctl{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(255,253,248,.92);color:var(--ink);font-size:17px;font-weight:900;display:grid;place-items:center}
+.ctl.wide{width:auto;padding:0 14px;font-size:13px;letter-spacing:.05em}
+#pagenum{z-index:44;position:fixed;left:20px;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-family:"IBM Plex Mono",monospace;color:var(--muted);font-size:14px}
+#notes{position:fixed;left:0;right:0;bottom:0;z-index:42;background:rgba(22,38,63,.96);color:#eef3fa;padding:20px 5.5vw calc(64px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:none}
+#notes.open{display:block}
+#notes .n-head{color:#f5c99b;font-weight:900;letter-spacing:.15em;font-size:12px;margin-bottom:8px}
+#notes .n-body{font-size:clamp(16px,2vw,22px);line-height:1.75;font-weight:500;max-width:1100px}
+#overview{position:fixed;inset:0;z-index:43;background:rgba(22,38,63,.97);display:none;padding:5vh 5vw;overflow:auto}
+#overview.open{display:block}
+#overview h3{color:#f5c99b;letter-spacing:.2em;font-size:13px;margin-bottom:3vh}
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.ov-item{background:#1d3049;border:1px solid #31496a;border-radius:14px;padding:16px;color:#eaf1fa;text-align:left;min-height:96px}
+.ov-item .n{font-family:"IBM Plex Mono",monospace;color:#f59a4c;font-size:13px}
+.ov-item .t{font-weight:900;margin-top:6px;line-height:1.45;font-size:15px}
+.ov-item.cur{border-color:var(--orange);background:#2a3c58}
+@media (max-width:760px){
+.slide{padding:6vh 6vw 13vh}.slide::before{left:6vw}
+.cards.c3,.cards.c2{grid-template-columns:1fr;gap:12px;margin-top:3vh}
+.cards.c5{grid-template-columns:repeat(2,1fr);gap:10px;margin-top:2.4vh;overflow-y:auto}
+.cards.c5 .card{padding:1.8vh 4vw}
+.difficulty-banner{padding:2.2vh 5vw;gap:10px}
+.card{padding:2.2vh 5vw}
+.step-grid{grid-template-columns:1fr;gap:14px;overflow-y:auto;padding-bottom:2vh}
+.sim{min-height:300px}.sim canvas{min-height:150px}.sim-stats{grid-template-columns:repeat(3,1fr)}.step-card{padding:2vh 5vw}.step-card li{padding:.35vh 0;font-size:15px}.step-card .formula{margin-top:1.2vh;padding:1.2vh 3vw;line-height:1.7}.step-card .callout{margin-top:1.2vh}.sim-head{flex-direction:column;align-items:flex-start;gap:2px}.sim-status{text-align:left;max-width:none}.sim-label{white-space:normal}.step-sub{margin-top:.8vh}.step-grid{margin-top:2vh}
+.formula-grid{grid-template-columns:1fr;gap:16px;overflow-y:auto;padding-bottom:2vh}
+.timeline{height:auto;margin-top:3vh;display:grid;grid-template-columns:repeat(3,1fr);gap:16px 12px}
+.timeline .axis{display:none}.tl-item{position:static;width:auto;transform:none}
+.tl-marker{position:static;width:auto;grid-column:1/-1;order:13;padding:12px;text-align:center}
+.tl-marker-label{position:static;transform:none;display:inline-block;white-space:normal}
+.tl-item .stem,.tl-item .dot{display:none}
+.vs-wrap{gap:12px}.arrow-row{gap:10px}
+.demo-menu{grid-template-columns:1fr;gap:12px;margin-top:2.4vh;overflow-y:auto;padding-bottom:1vh}
+.demo-item{padding:2vh 5vw}.demo-item h3{margin-bottom:1.2vh}
+.algo-head{display:none}
+.algo-row{grid-template-columns:1fr;padding:1.8vh 5vw;row-gap:4px}
+.algo-arrow{text-align:left;transform:rotate(90deg);transform-origin:left center;width:1em}
+.demo-btn{margin-top:2.4vh;font-size:16px}
+#controls{right:12px}.ctl.wide{display:none}
+}
+@media (prefers-reduced-motion:reduce){#progress{transition:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<section class="slide" data-title="表紙" data-note="【目安15秒】卒業研究や論文を書いたことのある皆さん、テーマを覚えていますか。私はかなり頑張った記憶があります。今日は、その研究を生成AIでやり直した話です。">
+<div class="body"><div class="kicker">社内忘年会LT / 5分構成</div>
+<h1>生成AIで<br>卒業研究をやり直す</h1>
+<div class="cover-sub">約20年越しの供養</div></div>
+</section>
+
+<section class="slide" data-title="卒研あるある" data-note="【目安15秒】卒研あるあるとして、プログラムを組んで終わった、という話を聞きます。私も約20年前の未完の宿題を抱えていました。">
+<div class="kicker">卒研あるある</div>
+<div class="body"><div class="big-quote">「プログラムを組んで<span class="hl">終わった</span>」</div>
+<div class="sub-quote">約20年前の未完の宿題</div></div>
+</section>
+
+<section class="slide" data-title="内容" data-note="【目安15秒】内容は3D剛体シミュレーションです。立方体や三角柱などのポリゴン物体が衝突し、回転しながら動く様子を物理らしく再現する研究でした。">
+<div class="kicker">内容</div>
+<div class="body"><h2>3D剛体シミュレーション</h2>
+<div class="sub-quote">ポリゴン物体の衝突・回転を<br>物理っぽく動かす研究</div></div>
+</section>
+
+<section class="slide" data-title="当時の状況" data-note="【目安25秒】当時はC++やDirectX、3D、物理、数学を学びながら実装しました。本来は計算量をどれだけ減らせるかを詰めたかったのですが、土台作りに約半年かかり、問いに届く前に時間切れでした。当時のプログラムは残っていないので、今回は再現です。">
+<h2>当時の状況</h2>
+<p class="lead" style="margin-top:1.6vh">約20年前、大学で剛体シミュレーションに取り組んだ</p>
+<div class="cards c3">
+<div class="card"><h3><span class="tag">01</span>やったこと</h3><ul><li>C++／DirectXを学ぶ</li><li>3D・物理・数学を学ぶ</li><li>衝突判定と応答を実装</li></ul></div>
+<div class="card"><h3><span class="tag">02</span>本来の問い</h3><ul><li>どれだけ計算量を減らせるか？</li><li>高速化を詰めたかった</li></ul></div>
+<div class="card"><h3><span class="tag">03</span>結果</h3><ul><li>土台作りに約半年</li><li>問いに届く前に時間切れ</li></ul></div>
+</div>
+<p class="foot-note">当時のプログラムと実行ファイルは残っていない。今回は<b>記憶をもとに再現</b>した。</p>
+</section>
+
+<section class="slide" data-title="実装環境" data-note="【目安20秒】当時はC++とDirectX、Visual Studio、数値入力ダイアログ、3Dモデル取り込みと慣性テンソル計算ツールまで自作しました。今回はブラウザとThree.jsで描画し、物理は自前実装、生成AIと対話しながら作ってGitHub Pagesに公開しています。">
+<h2>実装環境</h2>
+<div class="cards c2">
+<div class="card"><h3><span class="tag">当時</span></h3><ul><li>C++ ＋ DirectX, Visual Studio</li><li>物理計算は書籍・Webで調べて自前実装</li><li>教授と対話しながら開発</li></ul></div>
+<div class="card"><h3><span class="tag">今回</span></h3><ul><li>ブラウザ ＋ Three.js（描画）</li><li>物理計算はAIを使って自前実装</li><li>生成AIと対話しながら開発</li></ul></div>
+</div>
+<p class="foot-note">変わったのは道具。剛体の物理そのものは、<b>20年前と同じ</b>。</p>
+</section>
+
+<section class="slide" data-title="当時の技術年表" data-note="【目安25秒】年表で見ると、クォータニオンやBaumgarte、GJKなど部品は昔からありました。2000年代にHavokなどの物理ミドルウェアが登場し、2004年に物理がゲームの中心になり、2005年のSequential Impulse、2006年のPBDやBox2D Liteで衝突を解く計算手順の組み立て方が固まっていきます。オレンジの帯で示した約20年前の私の研究は、2005年のSequential Impulseと2006年のPBD／Box2D Liteの間、ちょうどその転換期でした。部品がなかったのではなく、組み立て方がまだ標準化していなかった、という見方ができます。">
+<h2>当時の技術年表</h2>
+<p class="lead" style="margin-top:1.4vh">部品はあった。組み立て方が標準化する、ちょうどその頃だった。</p>
+<div class="timeline" id="timeline"><div class="tl-marker" aria-label="約20年前の研究はこのあたり、2005年のSequential Impulseと2006年のPBD／Box2D Liteの間"><span class="tl-marker-label">約20年前の研究はこのあたり</span></div><div class="axis"></div></div>
+<p class="foot-note" style="margin-top:5vh">Sequential Impulse（2005）とPBD／Box2D Lite（2006）の間——<b>この転換期</b>に研究していた</p>
+</section>
+
+<!-- 7 STEP 01 -->
+<section class="slide" data-title="STEP 01 物体の運動を表す" data-note="【目安25秒】物体の状態は位置p、姿勢q、速度v、角速度ωで表せます。運動量P=mv、角運動量L=Iωで持っても、質量と慣性テンソルが分かれば同じ情報です。右のシミュレータは、与えた初速度と角速度のまま動き続けるだけの段階です。">
+  <div class="step-head"><span class="step-badge">STEP 01</span><span class="step-title">これだけで実装できる剛体の3Dシミュレーション</span></div>
+  <div class="step-sub">物体の運動を表すのはたったこれだけ</div>
+  <div class="step-grid">
+    <div class="step-card">
+      <ul>
+        <li><span class="sym">p</span>位置（ベクトル）</li>
+        <li><span class="sym">q</span>姿勢（クォータニオン）</li>
+        <li><span class="sym">v</span>速度（ベクトル）</li>
+        <li><span class="sym">ω</span>角速度（ベクトル）</li>
+      </ul>
+      <div class="formula">p′ = p + v Δt<br>q′ ≈ q + ½ ω q Δt</div>
+    </div>
+    <div class="sim" data-sim="1">
+      <div class="sim-head"><span class="sim-label">SIMULATOR 3D — 与えた運動のまま</span><span class="sim-status" data-role="status">重力なし / 力なし / 衝突なし</span></div>
+      <canvas></canvas>
+      <div class="sim-foot">
+        <button class="sim-btn" data-act="toggle">一時停止</button>
+        <button class="sim-btn" data-act="reset">リセット</button>
+        <div class="sim-readout" data-role="readout"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 STEP 02 -->
+<section class="slide" data-title="STEP 02 運動量を変化させる" data-note="【目安25秒】力Fとトルクτが速度と角速度を変えます。質量mが並進の変えにくさ、慣性テンソルIが回転の変えにくさです。右のデモは立方体・直方体・T字を切り替えられ、主慣性モーメントIx,Iy,Izが変わります。中間軸で回すプリセットはトルクなしの自由回転で、中間軸成分4.40に対して他軸のずれは0.15だけなので、直方体とT字は安定回転が約2秒続いたあと急に反転し、その後も約4秒ごとに周期的に反転します。3軸等しい立方体は反転しません。ピンクに塗った端が中間軸のプラス側で、紫の破線Lは空間に固定された参照です。反転するとピンクの端がLの向きから反対側へ入れ替わり、右下グラフの中間軸成分ωの符号も逆になります。トルクで中間軸にぴったり合わせてからトルクなしにすると、ずれがほぼゼロなので反転しません。その場合は「わずかなずれを加える」ボタンで他軸に0.03の摂動を入れてください。τボタンは大きさ1のトルクを加え続け、何度押しても|τ|=1のまま方向だけが変わります。「トルクなし（τ=0）」を押すとトルクだけが解除され（τ=(0,0,0)、偶力矢印も消える）、その時点の角速度のまま自由回転を続けます。τをx/y/z軸ボタンで再び|τ|=1をかけられます。トルクは物体の両端の作用点を逆向きに押す偶力（+Fと−F）として描き、τ軸の破線と曲線矢印も出ます。初期状態とリセット後は静止（v=0、ω=0、τ=0）です。力Fボタンは押している間だけ、固定の強さ|F|=3.00・固定方向の力を表面の作用点（オレンジの点）に加え、重心からの腕rを破線で示します。離すと力は止まり、その時点の速度・角速度で等速運動と回転を続けます。作用点が重心からずれているので、並進だけでなくr×Fの回転も生まれます。左上のパネルではp=mvとL=Iω、そして加えている間に増えていくΔpとΔLをバーと数値で見せられます。カメラは固定で、ドラッグしたときだけ回ります。">
+  <div class="step-head"><span class="step-badge">STEP 02</span><span class="step-title">これだけで実装できる剛体の3Dシミュレーション</span></div>
+  <div class="step-sub">物体の運動量を変化させるためにはこれ</div>
+  <div class="step-grid">
+    <div class="step-card compact">
+      <ul>
+        <li><span class="sym">F</span>力（ベクトル）</li>
+        <li><span class="sym">τ</span>トルク（ベクトル）</li>
+        <li><span class="sym">m</span>質量（スカラー）</li>
+        <li><span class="sym">I</span>慣性テンソル（行列）</li>
+      </ul>
+      <div class="formula">a = F / m<br>I ω′ + ω × (Iω) = τ<br>I⁻¹τ は軸ごとに違う</div>
+      <div class="callout">慣性テンソルは<br>回転版の「質量」</div>
+      <p class="warn">形状で Ix, Iy, Iz が変わる。中間軸まわりは反転する（ジャニベコフ効果）。立方体は反転しない。<br><b>ピンクの端</b>＝中間軸の＋側、紫の破線 <b>L</b>＝空間固定。ピンク端が L の反対側へ入れ替わり、右下グラフの ω 符号が逆になるのが反転。<br>力 F は<b>作用点</b>から、トルク τ は両端を逆向きに押す<b>偶力</b>として描く。</p>
+    </div>
+    <div class="sim" data-sim="2">
+      <div class="sim-head"><span class="sim-label">SIMULATOR 3D</span><span class="sim-status" data-role="status">T字・静止（v = 0、ω = 0、τ = 0）</span></div>
+      <canvas></canvas>
+      <div class="sim-stats">
+        <div class="sim-stat" data-s2cell="0"><span data-s2label="0">Ix</span><b data-s2="i0">–</b></div>
+        <div class="sim-stat" data-s2cell="1"><span data-s2label="1">Iy</span><b data-s2="i1">–</b></div>
+        <div class="sim-stat" data-s2cell="2"><span data-s2label="2">Iz</span><b data-s2="i2">–</b></div>
+        <div class="sim-stat"><span>τ（物体座標）</span><b data-s2="tau" style="font-size:clamp(12px,1.25vw,17px)">–</b></div>
+        <div class="sim-stat"><span>|τ|</span><b data-s2="taumag">–</b></div>
+        <div class="sim-stat"><span>反転回数</span><b data-s2="flips">0</b></div>
+      </div>
+      <div class="sim-foot">
+        <span class="sim-group"><span class="sim-group-label">形状</span>
+          <button class="sim-btn" data-act="shape" data-shape="cube" aria-pressed="false">立方体</button>
+          <button class="sim-btn" data-act="shape" data-shape="box" aria-pressed="false">直方体</button>
+          <button class="sim-btn" data-act="shape" data-shape="tee" aria-pressed="true">T字</button>
+        </span>
+        <button class="sim-btn primary" data-act="preset" aria-pressed="false">中間軸で回す（自由回転）</button>
+        <button class="sim-btn" data-act="perturb">わずかなずれを加える（±0.03）</button>
+        <button class="sim-btn" data-act="force" aria-pressed="false">作用点に力 F（長押し）|F| = 3.00</button>
+        <span class="sim-group"><span class="sim-group-label">トルク（偶力）</span>
+          <button class="sim-btn" data-act="torque-none" aria-pressed="true">トルクなし（τ=0）</button>
+          <button class="sim-btn" data-act="torque" data-axis="0" aria-pressed="false">τをx軸に</button>
+          <button class="sim-btn" data-act="torque" data-axis="1" aria-pressed="false">τをy軸に</button>
+          <button class="sim-btn" data-act="torque" data-axis="2" aria-pressed="false">τをz軸に</button>
+        </span>
+        <button class="sim-btn" data-act="toggle">一時停止</button>
+        <button class="sim-btn" data-act="reset">リセット</button>
+        <div class="sim-readout" data-role="readout"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 STEP 03 -->
+<section class="slide" data-title="STEP 03 衝突を判定する" data-note="【目安25秒】衝突判定は、まずバウンディングボックスで候補を絞り、重なったものだけ三角形同士を点・線・面で厳密に判定しました。当たったかどうかは厳密でしたが、計算は激重でした。右では半透明の3Dボックスが重なると候補になり、接触した瞬間に止まります。物体数スライダーとボックス判定のあり／なし切替で、三角形判定回数の差を見せられます。">
+  <div class="step-head"><span class="step-badge">STEP 03</span><span class="step-title">これだけで実装できる剛体の3Dシミュレーション</span></div>
+  <div class="step-sub">物体の衝突を判定する</div>
+  <div class="step-grid">
+    <div class="step-card">
+      <ul>
+        <li><span class="sym">1</span>バウンディングボックスで候補を絞る</li>
+        <li><span class="sym">2</span>三角形同士を点・線・面で厳密に判定</li>
+      </ul>
+      <div class="callout">（計算量激重）</div>
+      <p class="warn">判定まで。衝突したら止める——跳ね返りは、まだ先の話。<br>物体数を増やすと、候補を絞る効果が判定回数に出る。</p>
+    </div>
+    <div class="sim" data-sim="3">
+      <div class="sim-head"><span class="sim-label">SIMULATOR 3D — 衝突判定まで</span><span class="sim-status" data-role="status">接近中…</span></div>
+      <canvas></canvas>
+      <div class="sim-stats" data-role="stats">
+        <div class="sim-stat"><span>物体数 N</span><b data-stat="n">–</b></div>
+        <div class="sim-stat"><span>全ペア N(N−1)/2</span><b data-stat="all">–</b></div>
+        <div class="sim-stat"><span>候補ペア</span><b data-stat="cand">–</b></div>
+        <div class="sim-stat" data-cell="triAll"><span>△判定（なし）</span><b data-stat="triAll">–</b></div>
+        <div class="sim-stat" data-cell="triCand"><span>△判定（あり）</span><b data-stat="triCand">–</b></div>
+        <div class="sim-stat"><span>削減率</span><b data-stat="reduction">–</b></div>
+        <div class="sim-stats-note">現在の三角形判定：<b data-stat="cur">–</b> 回／フレーム　（立方体12・三角柱8・四角錐6・八面体8・球48 三角形）</div>
+      </div>
+      <div class="sim-foot">
+        <label class="sim-slider">物体数 <input type="range" min="4" max="30" step="1" value="10" data-role="n-slider" aria-label="物体数"> <b data-role="n-val">10</b></label>
+        <button class="sim-btn primary" data-act="bbox-mode" aria-pressed="true">ボックス判定: あり</button>
+        <button class="sim-btn" data-act="bbox-view" aria-pressed="true">ボックス表示: ON</button>
+        <button class="sim-btn" data-act="toggle">一時停止</button>
+        <button class="sim-btn" data-act="reset">リセットして再開</button>
+        <div class="sim-readout" data-role="readout"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 STEP 04 -->
+<section class="slide" data-title="STEP 04 衝突した物体の動き" data-note="【目安20秒】難しかったのは衝突後の動きです。接触点、法線、めり込み、摩擦、複数接触をどう扱うかで自然さが決まります。当時の式は少し怪しく、震えたりめり込んだり、破綻したりしました。まずは一つの接触点について、撃力jの式で解くところから見ます。">
+  <div class="step-head"><span class="step-badge">STEP 04</span><span class="step-title">これだけで実装できる剛体の3Dシミュレーション</span></div>
+  <div class="step-sub">衝突した物体の動き</div>
+  <div class="cards c5">
+    <div class="card"><h3><span class="tag">接触点</span></h3><ul><li>どこで当たったかで、回転の変わり方が決まる</li></ul></div>
+    <div class="card"><h3><span class="tag">法線</span></h3><ul><li>押し返す向き。撃力はこの方向に与える</li></ul></div>
+    <div class="card"><h3><span class="tag">めり込み</span></h3><ul><li>深いまま放置すると震える・跳ね飛ぶ</li></ul></div>
+    <div class="card"><h3><span class="tag">摩擦</span></h3><ul><li>滑りと転がり。止まり方の自然さを決める</li></ul></div>
+    <div class="card"><h3><span class="tag">複数接触</span></h3><ul><li>面で着地すると接触が同時に複数。つじつま合わせが要る</li></ul></div>
+  </div>
+  <div class="difficulty-banner">
+    <div class="db-main">本当に難しかったのは<b>ここ</b></div>
+    <div class="db-sub">当時の衝突式は、ちょっと怪しかった<br>震える・めり込む・破綻するなど…</div>
+  </div>
+  <p class="foot-note">まずは<b>一つの接触点</b>から、式で解いてみる →</p>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-title="衝突の計算：撃力 j" data-note="【目安30秒】一つの接触点なら、撃力jを求めて速度と角速度を更新できます。v_relは接触点での相対速度です。ただし複数接触や摩擦、静止接触では、この計算を何度も繰り返して、接触同士のつじつまを合わせる必要があります。">
+  <h2>衝突の計算：撃力 j を求める</h2>
+  <div class="formula-grid">
+    <div class="diagram">
+      <svg viewBox="0 0 460 340" role="img" aria-label="床に角で接する物体の模式図">
+        <line x1="30" y1="292" x2="430" y2="292" stroke="#16263f" stroke-width="3"/>
+        <g stroke="#c9bda6" stroke-width="2"><line x1="70" y1="292" x2="52" y2="312"/><line x1="150" y1="292" x2="132" y2="312"/><line x1="230" y1="292" x2="212" y2="312"/><line x1="310" y1="292" x2="292" y2="312"/><line x1="390" y1="292" x2="372" y2="312"/></g>
+        <g transform="rotate(-18 230 190)"><rect x="140" y="100" width="180" height="180" fill="#fdeedd" stroke="#e8641b" stroke-width="3.5" rx="6"/></g>
+        <line x1="230" y1="190" x2="292" y2="290" stroke="#43536b" stroke-width="2.5" stroke-dasharray="7 6"/>
+        <circle cx="230" cy="190" r="8" fill="#16263f"/>
+        <circle cx="292" cy="290" r="6" fill="#e8641b"/>
+        <defs><marker id="ah" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#e8641b"/></marker>
+        <marker id="ah2" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#0e7c86"/></marker></defs>
+        <line x1="292" y1="288" x2="292" y2="196" stroke="#e8641b" stroke-width="3.5" marker-end="url(#ah)"/>
+        <line x1="196" y1="118" x2="196" y2="196" stroke="#0e7c86" stroke-width="3.5" marker-end="url(#ah2)"/>
+        <text x="246" y="182" font-size="19" font-weight="700" fill="#16263f">重心</text>
+        <text x="306" y="228" font-size="19" font-weight="700" fill="#e8641b">法線 n・撃力 J</text>
+        <text x="212" y="256" font-size="19" font-weight="700" fill="#43536b">腕 r</text>
+        <text x="104" y="142" font-size="19" font-weight="700" fill="#0e7c86">速度 v</text>
+      </svg>
+    </div>
+    <div>
+      <div class="big-formula"><span class="j">j</span> =
+        <span class="frac"><span class="top">−(1+e)(v<sub>rel</sub> · n)</span><span class="bot">1/m + ( I⁻¹(r × n) × r ) · n</span></span>
+      </div>
+      <p class="legend">e：反発係数　/　m：質量　/　I：慣性テンソル　/　r：重心から衝突点<br>
+      v<sub>rel</sub>：接触点における相対速度（床なら物体側の速度）</p>
+      <div class="update">撃力ベクトル <span class="j">J = j n</span> で状態を更新<br>
+      v′ = v + <span class="j">J</span> / m<br>
+      ω′ = ω + I⁻¹ (r × <span class="j">J</span>)</div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-title="2物体間の衝突計算" data-note="【目安25秒】2物体では撃力を作用・反作用で分け、Aには+J、Bには−Jを与えます。重心から衝突点までの腕rA、rBにより回転も変わります。">
+  <h2>2物体間の衝突計算：撃力 j を求める</h2>
+  <div class="formula-grid">
+    <div class="diagram">
+      <svg viewBox="0 0 460 340" role="img" aria-label="2物体の衝突の模式図">
+        <defs><marker id="ah3" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#e8641b"/></marker></defs>
+        <g transform="rotate(14 140 180)"><rect x="65" y="105" width="150" height="150" fill="#fdeedd" stroke="#e8641b" stroke-width="3.5" rx="6"/></g>
+        <g transform="rotate(-10 330 170)"><rect x="258" y="98" width="144" height="144" fill="#e3f0f1" stroke="#0e7c86" stroke-width="3.5" rx="6"/></g>
+        <circle cx="140" cy="180" r="8" fill="#16263f"/><circle cx="330" cy="170" r="8" fill="#16263f"/>
+        <circle cx="232" cy="176" r="6" fill="#e8641b"/>
+        <line x1="140" y1="180" x2="232" y2="176" stroke="#43536b" stroke-width="2.5" stroke-dasharray="7 6"/>
+        <line x1="330" y1="170" x2="232" y2="176" stroke="#43536b" stroke-width="2.5" stroke-dasharray="7 6"/>
+        <line x1="196" y1="120" x2="268" y2="120" stroke="#e8641b" stroke-width="3.5" marker-end="url(#ah3)"/>
+        <text x="48" y="84" font-size="20" font-weight="900" fill="#e8641b">物体A（mA, IA）</text>
+        <text x="286" y="84" font-size="20" font-weight="900" fill="#0e7c86">物体B（mB, IB）</text>
+        <text x="150" y="212" font-size="18" font-weight="700" fill="#43536b">rA</text>
+        <text x="292" y="204" font-size="18" font-weight="700" fill="#43536b">rB</text>
+        <text x="198" y="108" font-size="17" font-weight="700" fill="#e8641b">n / J = jn</text>
+        <text x="118" y="300" font-size="17" font-weight="700" fill="#43536b">● rA, rB：重心から衝突点</text>
+      </svg>
+    </div>
+    <div>
+      <div class="big-formula" style="font-size:clamp(14px,1.7vw,25px);white-space:nowrap"><span class="j">j</span> =
+        <span class="frac"><span class="top">−(1+e)(v<sub>rel</sub> · n)</span><span class="bot">1/mA + 1/mB + (IA⁻¹(rA × n) × rA)·n<br>+ (IB⁻¹(rB × n) × rB)·n</span></span>
+      </div>
+      <p class="legend">e：反発係数　／　IA, IB：慣性テンソル　／　J = j n（ベクトル）</p>
+      <div class="update" style="font-size:clamp(13px,1.55vw,23px)">速度・角速度の更新（作用・反作用）<br>
+      物体A：v′A = vA + <span class="j">J</span>/mA ,　ω′A = ωA + IA⁻¹(rA × <span class="j">J</span>)<br>
+      物体B：v′B = vB − <span class="j">J</span>/mB ,　ω′B = ωB − IB⁻¹(rB × <span class="j">J</span>)</div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 STEP 04 デモ -->
+<section class="slide" data-title="STEP 04 デモ：撃力を繰り返し適用する" data-note="【目安30秒＋デモ】式で計算した撃力を、接触のたびに繰り返し適用すると、地面に落ちる直方体でも、無重力でぶつかり合う複数物体でも自然に動きます。地面落下では接触点と法線を表示し、跳ね返りと摩擦で滑りが減って、やがて静止します。リセットのたびに初期姿勢が変わり、シードが表示されるので、同じシードで再開もできます。タブで無重力・複数物体に切り替えられます。">
+  <div class="step-head"><span class="step-badge">STEP 04 デモ</span><span class="step-title">これだけで実装できる剛体の3Dシミュレーション</span></div>
+  <div class="step-sub">撃力を繰り返し適用すると、こう動く</div>
+  <div class="demo-wrap">
+    <div class="demo-tabs" role="tablist" aria-label="デモ切替">
+      <button class="demo-tab" role="tab" data-demo-tab="5" aria-selected="true">地面落下：回転しながら落ちる直方体</button>
+      <button class="demo-tab" role="tab" data-demo-tab="4" aria-selected="false">無重力・複数物体の衝突</button>
+    </div>
+    <div class="sim" data-sim="5">
+      <div class="sim-head"><span class="sim-label">SIMULATOR 3D — 地面落下（重力あり）</span><span class="sim-status" data-role="status">落下中…</span></div>
+      <canvas></canvas>
+      <div class="sim-foot">
+        <button class="sim-btn primary" data-act="reset">リセット（次のシード）</button>
+        <button class="sim-btn" data-act="replay">同じシードで再開</button>
+        <button class="sim-btn" data-act="toggle">一時停止</button>
+        <div class="sim-readout" data-role="readout"></div>
+      </div>
+    </div>
+    <div class="sim" data-sim="4" hidden>
+      <div class="sim-head"><span class="sim-label">SIMULATOR 3D — 無重力・複数物体の衝突</span><span class="sim-status" data-role="status">撃力で跳ね返り、回転も変わる</span></div>
+      <canvas></canvas>
+      <div class="sim-foot">
+        <button class="sim-btn" data-act="toggle">一時停止</button>
+        <button class="sim-btn" data-act="reset">リセット</button>
+        <div class="sim-readout" data-role="readout"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="slide" data-title="20年前 vs 生成AI" data-note="【目安20秒】20年前は半年かけて土台作りで終了しました。今回はAIとの対話で一晩で試作が動きました。ようやく当時やりたかったことのスタートラインに立てました。">
+  <h2>20年前 vs 生成AI</h2>
+  <p class="lead" style="margin-top:1.6vh">ようやく「当時やりたかったこと」のスタートラインへ</p>
+  <div class="vs-wrap">
+    <div class="vs-side"><div class="big">半年</div><div class="cap">土台作りで終了</div></div>
+    <div class="vs-badge">VS</div>
+    <div class="vs-side hot"><div class="big">一晩</div><div class="cap">AIで実装完了</div></div>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="slide" data-title="実演：当時できなかったこと" data-note="【目安15秒＋実演約2分】実演は3つです。まずボウリング。ボールがピンに当たり、連鎖して倒れて静止するところを見せます。リセットボタンでピンを立て直して何度でも投げ直せます。改善版の計算はピンの物理形状だけをカプセル近似にして約30倍軽くしてあります。次にサイコロ落下。当時風の計算と現代の計算を同じシードで切り替え、震える・めり込む当時風の計算と、自然に転がって止まる現代の計算を比べます。最後に計算量の検証。物体数を増やし、バウンディングボックスで三角形判定が98.5%減ることを数値で見せます。">
+  <h2>当時できなかったことを実演する</h2>
+  <div class="demo-menu">
+    <div class="demo-item">
+      <h3><span class="tag">01</span>ボウリング</h3>
+      <p class="then"><span class="contrast-label">当時できなかった</span>摩擦が怪しく、ピンが自然に倒れなかった</p>
+      <div class="contrast-arrow" aria-hidden="true">↓</div>
+      <p class="now"><span class="contrast-label">今できる</span>ピンが連鎖して倒れ、やがて静止する</p>
+      <p class="demo-extra"><span>改善版の計算はカプセル近似で <b>約30倍</b> 軽い</span></p>
+    </div>
+    <div class="demo-item">
+      <h3><span class="tag">02</span>サイコロ落下</h3>
+      <p class="then"><span class="contrast-label">当時できなかった</span>震える・めり込む・破綻する</p>
+      <div class="contrast-arrow" aria-hidden="true">↓</div>
+      <p class="now"><span class="contrast-label">今できる</span>当時風の計算／現代の計算を切り替え、同じ条件で比較できる</p>
+      <p class="demo-extra"><span>同じシードで <b>計算方法だけ</b> 変える</span></p>
+    </div>
+    <div class="demo-item">
+      <h3><span class="tag">03</span>計算量の検証</h3>
+      <p class="then"><span class="contrast-label">当時できなかった</span>本来の問い「計算量をどう減らすか」を詰められなかった</p>
+      <div class="contrast-arrow" aria-hidden="true">↓</div>
+      <p class="now"><span class="contrast-label">今できる</span>バウンディングボックスで判定が減る様子を数値で見せる</p>
+      <p class="demo-extra"><span>三角形判定 <b>98.5%</b> 削減</span></p>
+    </div>
+  </div>
+  <div><a class="demo-btn" href="https://sheepcloud.github.io/rigid-body-simulator/" target="_blank" rel="noopener">実演を開く <small>sheepcloud.github.io/rigid-body-simulator</small></a></div>
+</section>
+
+<!-- 16 -->
+<section class="slide" data-title="ぷるぷるを止めたアルゴリズム" data-note="【目安35秒】当時風のぷるぷるは、症状ごとに対応するアルゴリズムがあります。接触が震えるのは、複数接触のつじつまが合っていないからで、Sequential Impulseは接触を何度も反復して解きます。めり込みにはBaumgarte安定化でめり込み量に応じた戻し速度を加え、位置補正でも押し戻します。すべり続けるのは摩擦の上限が効いていないからで、Coulomb摩擦は摩擦力を法線方向の力×摩擦係数でクランプします。静止時の微振動には、ごく小さい速度で眠らせるsleepingと、わずかなめり込みを許すslopが効きます。不安定や突き抜けには、時間刻みを細かく割るsubstepping。ピン判定が重い問題には、見た目はそのまま物理形状だけをカプセルに近似する改善版の計算で、約30倍軽くなりました。部品は昔からあった。組み立て方が標準化した、というのが年表ページの話とつながります。">
+  <h2>ぷるぷるを止めたアルゴリズム</h2>
+  <p class="lead" style="margin-top:1.2vh">当時風の症状には、それぞれ対応する解き方がある</p>
+  <div class="algo-scroll">
+    <div class="algo-head" aria-hidden="true"><span>当時風の症状</span><span>対応アルゴリズム</span></div>
+    <div class="algo-row">
+      <div class="algo-symptom">接触が震える</div><div class="algo-arrow" aria-hidden="true">→</div>
+      <div><div class="algo-name"><span class="en">Sequential Impulse</span> の反復</div>
+      <p class="algo-desc">複数接触を何度も解き直し、つじつまを合わせる</p></div>
+    </div>
+    <div class="algo-row">
+      <div class="algo-symptom">めり込む</div><div class="algo-arrow" aria-hidden="true">→</div>
+      <div><div class="algo-name"><span class="en">Baumgarte</span> 安定化＋位置補正</div>
+      <p class="algo-desc">めり込み量に応じた戻し速度と、位置の押し戻し</p></div>
+    </div>
+    <div class="algo-row">
+      <div class="algo-symptom">すべり続ける</div><div class="algo-arrow" aria-hidden="true">→</div>
+      <div><div class="algo-name"><span class="en">Coulomb</span> 摩擦のクランプ</div>
+      <p class="algo-desc">摩擦力を「法線方向の力 × 摩擦係数」で頭打ちにする</p></div>
+    </div>
+    <div class="algo-row">
+      <div class="algo-symptom">静止時の微振動</div><div class="algo-arrow" aria-hidden="true">→</div>
+      <div><div class="algo-name"><span class="en">sleeping</span> と <span class="en">slop</span></div>
+      <p class="algo-desc">ごく小さい速度では眠らせ、わずかなめり込みは許す</p></div>
+    </div>
+    <div class="algo-row">
+      <div class="algo-symptom">不安定・突き抜け</div><div class="algo-arrow" aria-hidden="true">→</div>
+      <div><div class="algo-name"><span class="en">substepping</span></div>
+      <p class="algo-desc">時間刻みを細かく割り、1ステップの変化を小さくする</p></div>
+    </div>
+    <div class="algo-row">
+      <div class="algo-symptom">ピン判定が重い</div><div class="algo-arrow" aria-hidden="true">→</div>
+      <div><div class="algo-name">カプセル近似（改善版の計算）</div>
+      <p class="algo-desc">見た目はそのまま、物理形状だけ近似して約30倍軽く</p></div>
+    </div>
+  </div>
+  <p class="foot-note" style="margin-top:1.8vh">部品は昔からあった。<b>組み立て方が標準化した</b>——年表ページの話は、ここにつながる。</p>
+</section>
+
+</div>
+
+<div id="progress"></div>
+<div id="pagenum"></div>
+<div id="controls">
+  <button class="ctl wide" id="btn-notes" aria-label="発表者ノート">ノート N</button>
+  <button class="ctl wide" id="btn-overview" aria-label="スライド一覧">一覧 O</button>
+  <button class="ctl" id="btn-full" aria-label="全画面">⛶</button>
+  <button class="ctl" id="btn-prev" aria-label="前へ">‹</button>
+  <button class="ctl" id="btn-next" aria-label="次へ">›</button>
+</div>
+<div id="notes"><div class="n-head">発表者ノート</div><div class="n-body" id="notes-body"></div></div>
+<div id="overview"><h3>スライド一覧（O / Esc で閉じる）</h3><div class="ov-grid" id="ov-grid"></div></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- timeline ---------- */
+var TL=[
+["1843","クォータニオン","姿勢を表す数学",1],["1972","Baumgarte","めり込みを戻す安定化",0],
+["1988","GJK","凸形状の衝突判定",1],["1995頃","Broad／Narrow","候補を絞って厳密判定",0],
+["2000","Havok SDK","物理ミドルウェア登場",1],["2004","Half-Life 2","物理がゲームの中心へ",0],
+["2005","Sequential Impulse","接触を反復して解く",1],["2006","PBD／Box2D Lite","衝突計算の型が固まる",0],
+["2026","生成AIで再現","約20年越しに再挑戦",1]];
+var tl=document.getElementById("timeline");
+TL.forEach(function(d,i){
+  var el=document.createElement("div");
+  el.className="tl-item "+(d[3]?"up":"down")+(i===TL.length-1?" last":"");
+  el.style.order=i*2;
+  el.style.left=(5.5+i*11.1)+"%";
+  el.innerHTML='<div class="yr">'+d[0]+'</div><div class="nm">'+d[1]+'</div><div class="ds">'+d[2]+'</div><div class="stem"></div><div class="dot"></div>';
+  tl.appendChild(el);
+});
+
+/* ---------- 3D rigid-body demos (perspective projection, shaded faces) ---------- */
+var BX=4.0, BY=2.3, BZ=2.4;
+function vadd(a,b){return [a[0]+b[0],a[1]+b[1],a[2]+b[2]];}
+function vsub(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]];}
+function vscale(a,s){return [a[0]*s,a[1]*s,a[2]*s];}
+function vdot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+function vcross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+function vlen(a){return Math.hypot(a[0],a[1],a[2]);}
+function vnorm(a){var l=vlen(a)||1;return vscale(a,1/l);}
+function clampMag(a,max){var l=vlen(a);return l>max?vscale(a,max/l):a;}
+function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
+
+function shapeDef(type){
+  var v,f,i,j,outward=false,tint=null;
+  var boxFaces=[[0,2,3,1],[4,5,7,6],[0,1,5,4],[2,6,7,3],[0,4,6,2],[1,3,7,5]];
+  function addBox(cx,cy,cz,hx,hy,hz){
+    var base=v.length;
+    [-hz,hz].forEach(function(z){[-hy,hy].forEach(function(y){[-hx,hx].forEach(function(x){
+      v.push([cx+x,cy+y,cz+z]);
+    });});});
+    boxFaces.forEach(function(face){
+      f.push(face.map(function(idx){return base+idx;}));
+    });
+  }
+  if(type==="prism"){
+    v=[];var a=[[-.5,-.34],[.5,-.34],[0,.54]];
+    a.forEach(function(p){v.push([p[0],p[1],-.44]);});
+    a.forEach(function(p){v.push([p[0],p[1],.44]);});
+    f=[[0,2,1],[3,4,5],[0,1,4,3],[1,2,5,4],[2,0,3,5]];
+  }else if(type==="pyramid"){
+    v=[[-.55,-.42,-.55],[.55,-.42,-.55],[.55,-.42,.55],[-.55,-.42,.55],[0,.62,0]];
+    f=[[0,2,1],[0,3,2],[0,1,4],[1,2,4],[2,3,4],[3,0,4]];
+  }else if(type==="octa"){
+    v=[[.62,0,0],[-.62,0,0],[0,.62,0],[0,-.62,0],[0,0,.62],[0,0,-.62]];
+    f=[[2,0,4],[2,4,1],[2,1,5],[2,5,0],[3,4,0],[3,1,4],[3,5,1],[3,0,5]];
+  }else if(type==="sphere"){
+    var lon=8,rings=3,r=.56;v=[[0,r,0]];f=[];
+    for(i=1;i<=rings;i++){
+      var phi=Math.PI*i/(rings+1);
+      for(j=0;j<lon;j++){
+        var th=2*Math.PI*j/lon;
+        v.push([r*Math.sin(phi)*Math.cos(th),r*Math.cos(phi),r*Math.sin(phi)*Math.sin(th)]);
+      }
+    }
+    v.push([0,-r,0]);
+    var bot=v.length-1;
+    for(j=0;j<lon;j++)f.push([0,1+(j+1)%lon,1+j]);
+    for(i=0;i<rings-1;i++)for(j=0;j<lon;j++){
+      var a0=1+i*lon+j,b0=1+i*lon+(j+1)%lon,c0=1+(i+1)*lon+(j+1)%lon,d0=1+(i+1)*lon+j;
+      f.push([a0,b0,c0,d0]);
+    }
+    var last=1+(rings-1)*lon;
+    for(j=0;j<lon;j++)f.push([bot,last+j,last+(j+1)%lon]);
+  }else if(type==="brick"){ /* rectangular box 1.7 x 1.0 x 1.2, outward faces */
+    v=[];f=[];outward=true;
+    addBox(0,0,0,.85,.5,.6);
+  }else if(type==="box"){ /* rectangular box 2.2 x 1.6 x 0.55, outward faces */
+    v=[];f=[];outward=true;
+    addBox(0,0,0,1.1,.8,.275);
+  }else if(type==="tee"){ /* T: top bar + stem, COM at origin, outward faces */
+    v=[];f=[];outward=true;
+    addBox(0,.385714286,0,.9,.225,.225);
+    addBox(0,-.514285714,0,.225,.675,.225);
+    tint=[1,1,1,1,1,1,.68,.68,.68,.68,.68,.68]; /* stem darker than top bar */
+  }else{ /* cube */
+    v=[];[-.5,.5].forEach(function(z){[-.5,.5].forEach(function(y){[-.5,.5].forEach(function(x){v.push([x,y,z]);});});});
+    f=[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]];
+  }
+  var tris=0;f.forEach(function(face){tris+=face.length-2;});
+  return {v:v,f:f,tris:tris,outward:outward,tint:tint};
+}
+var SHAPES={};
+["cube","prism","pyramid","octa","sphere","box","tee","brick"].forEach(function(t){SHAPES[t]=shapeDef(t);});
+
+function quatFromEuler(rx,ry,rz){
+  function q(ax,ang){var s=Math.sin(ang/2);return [Math.cos(ang/2),ax[0]*s,ax[1]*s,ax[2]*s];}
+  return quatMul(q([0,0,1],rz),quatMul(q([0,1,0],ry),q([1,0,0],rx)));
+}
+function quatMul(a,b){
+  return [a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],
+          a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],
+          a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],
+          a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];
+}
+function quatMat(q){
+  var w=q[0],x=q[1],y=q[2],z=q[3];
+  return [
+    [1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],
+    [2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],
+    [2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]];
+}
+function Body(type,p,v,size,color,euler,w){
+  return {type:type,p:p.slice(),v:v.slice(),size:size,color:color,
+    q:quatFromEuler(euler[0],euler[1],euler[2]),w:w.slice(),
+    shape:SHAPES[type],radius:size*.62,highlight:false};
+}
+function integrate(b,dt){
+  b.p=vadd(b.p,vscale(b.v,dt));
+  var dq=quatMul([0,b.w[0],b.w[1],b.w[2]],b.q);
+  b.q=b.q.map(function(c,i){return c+.5*dt*dq[i];});
+  var l=Math.hypot(b.q[0],b.q[1],b.q[2],b.q[3])||1;
+  b.q=b.q.map(function(c){return c/l;});
+}
+function worldVerts(b){
+  var m=quatMat(b.q);
+  return b.shape.v.map(function(v){
+    var x=v[0]*b.size,y=v[1]*b.size,z=v[2]*b.size;
+    return [b.p[0]+m[0][0]*x+m[0][1]*y+m[0][2]*z,
+            b.p[1]+m[1][0]*x+m[1][1]*y+m[1][2]*z,
+            b.p[2]+m[2][0]*x+m[2][1]*y+m[2][2]*z];
+  });
+}
+function aabbOf(verts){
+  var mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+  verts.forEach(function(v){for(var i=0;i<3;i++){mn[i]=Math.min(mn[i],v[i]);mx[i]=Math.max(mx[i],v[i]);}});
+  return {mn:mn,mx:mx};
+}
+function aabbOverlap(a,b){
+  return a.mn[0]<=b.mx[0]&&b.mn[0]<=a.mx[0]&&a.mn[1]<=b.mx[1]&&b.mn[1]<=a.mx[1]&&a.mn[2]<=b.mx[2]&&b.mn[2]<=a.mx[2];
+}
+function shade(hex,k){
+  var n=parseInt(hex.slice(1),16);
+  function c(s){return Math.min(255,Math.round(((n>>s)&255)*k));}
+  return "rgb("+c(16)+","+c(8)+","+c(0)+")";
+}
+function fmt(n){return (n<0?"−":"")+Math.abs(n).toFixed(2);}
+function vecStr(v){return "("+fmt(v[0])+", "+fmt(v[1])+", "+fmt(v[2])+")";}
+
+var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function makeSim(root){
+  var kind=+root.getAttribute("data-sim");
+  var cv=root.querySelector("canvas"),ctx=cv.getContext("2d");
+  var statusEl=root.querySelector('[data-role="status"]');
+  var readEl=root.querySelector('[data-role="readout"]');
+  var sim={kind:kind,root:root,cv:cv,ctx:ctx,playing:!reduced,lastStatus:"",
+    cam:{yaw:-.55,pitch:.42},dragging:false,lastDragEnd:0};
+  function setStatus(html){if(html!==sim.lastStatus){sim.lastStatus=html;statusEl.innerHTML=html;}}
+  sim.setStatus=setStatus;
+  sim.fit=function(){
+    var dpr=Math.min(window.devicePixelRatio||1,2);
+    var w=cv.clientWidth,h=cv.clientHeight;
+    if(w&&h&&(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr))){
+      cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+    }
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  };
+  /* camera + perspective projection */
+  sim.projector=function(){
+    var w=cv.clientWidth,h=cv.clientHeight,aspect=w/Math.max(h,1);
+    var dist=(aspect>=1.35?9.8:9.8*1.35/aspect)*(kind===2?.84:kind===5?.95:1); /* slide 8: closer, so the flip is easy to see */
+    var cy=Math.cos(sim.cam.yaw),sy=Math.sin(sim.cam.yaw);
+    var cp=Math.cos(sim.cam.pitch),sp=Math.sin(sim.cam.pitch);
+    var eye=[dist*cp*sy,dist*sp,dist*cp*cy];
+    var fwd=vnorm(vscale(eye,-1));
+    var right=vnorm(vcross(fwd,[0,1,0]));
+    var up=vcross(right,fwd);
+    var focal=(h/2)/Math.tan(21*Math.PI/180);
+    return {w:w,h:h,eye:eye,
+      pt:function(p){
+        var d=vsub(p,eye),z=Math.max(vdot(d,fwd),.1);
+        return [w/2+vdot(d,right)*focal/z,h/2-vdot(d,up)*focal/z,z];
+      }};
+  };
+  function line3(P,a,b,color,width,dash){
+    var pa=P.pt(a),pb=P.pt(b);
+    ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width||1;
+    if(dash)ctx.setLineDash(dash);
+    ctx.beginPath();ctx.moveTo(pa[0],pa[1]);ctx.lineTo(pb[0],pb[1]);ctx.stroke();ctx.restore();
+  }
+  sim.line3=line3;
+  function drawRoom(P,strong){
+    var corners=[];
+    [-BZ,BZ].forEach(function(z){[-BY,BY].forEach(function(y){[-BX,BX].forEach(function(x){corners.push([x,y,z]);});});});
+    /* floor */
+    var fl=[[-BX,-BY,-BZ],[BX,-BY,-BZ],[BX,-BY,BZ],[-BX,-BY,BZ]].map(function(p){return P.pt(p);});
+    ctx.save();ctx.fillStyle="rgba(70,110,165,.13)";ctx.beginPath();
+    fl.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});
+    ctx.closePath();ctx.fill();ctx.restore();
+    var gx,gz;
+    for(gx=-BX;gx<=BX+.01;gx+=1)line3(P,[gx,-BY,-BZ],[gx,-BY,BZ],"rgba(150,185,230,.16)",1);
+    for(gz=-BZ;gz<=BZ+.01;gz+=.8)line3(P,[-BX,-BY,gz],[BX,-BY,gz],"rgba(150,185,230,.16)",1);
+    var edges=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+    edges.forEach(function(e){
+      line3(P,corners[e[0]],corners[e[1]],strong?"rgba(170,205,245,.5)":"rgba(150,185,230,.28)",strong?1.8:1.2);
+    });
+    /* axes from origin corner-ish: x orange, y teal, z blue */
+    var o=[-BX,-BY,-BZ];
+    line3(P,o,[-BX+1.1,-BY,-BZ],"rgba(255,150,80,.85)",2.5);
+    line3(P,o,[-BX,-BY+1.1,-BZ],"rgba(80,210,200,.85)",2.5);
+    line3(P,o,[-BX,-BY,-BZ+1.1],"rgba(120,170,255,.85)",2.5);
+    ctx.save();ctx.font="600 13px 'IBM Plex Mono',monospace";
+    [["x",[-BX+1.3,-BY,-BZ],"#ffb26b"],["y",[-BX,-BY+1.32,-BZ],"#7fe0d4"],["z",[-BX,-BY,-BZ+1.35],"#a9c8ff"]]
+    .forEach(function(t){var p=P.pt(t[1]);ctx.fillStyle=t[2];ctx.fillText(t[0],p[0]-4,p[1]+4);});
+    ctx.restore();
+  }
+  function drawBodies(P,bodies){
+    var light=vnorm([-.45,.85,.55]);
+    var faces=[];
+    bodies.forEach(function(b){
+      var verts=worldVerts(b),scr=verts.map(function(v){return P.pt(v);});
+      b._verts=verts;b._aabb=aabbOf(verts);
+      b.shape.f.forEach(function(f,fi){
+        var a=verts[f[0]],bb=verts[f[1]],c=verts[f[2]];
+        var n=vnorm(vcross(vsub(bb,a),vsub(c,a)));
+        var cen=[0,0,0],depth=0;
+        f.forEach(function(i){cen=vadd(cen,verts[i]);depth+=scr[i][2];});
+        cen=vscale(cen,1/f.length);
+        if(!b.shape.outward&&vdot(n,vsub(cen,b.p))<0)n=vscale(n,-1);
+        faces.push({b:b,f:f,fi:fi,scr:scr,depth:depth/f.length,
+          k:(.34+.78*Math.max(0,vdot(n,light)))*(b.shape.tint?b.shape.tint[fi]:1)});
+      });
+    });
+    faces.sort(function(a,b){return b.depth-a.depth;});
+    faces.forEach(function(fc){
+      ctx.beginPath();
+      fc.f.forEach(function(idx,j){var p=fc.scr[idx];j?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});
+      ctx.closePath();
+      var faceColor=fc.b.faceColors&&fc.b.faceColors[fc.fi];
+      ctx.fillStyle=shade(faceColor||fc.b.color,
+        faceColor?Math.min(1.2,.68+fc.k*.4):(fc.b.highlight?Math.min(1.25,fc.k+.3):fc.k));
+      ctx.fill();
+      ctx.strokeStyle=fc.b.highlight?"#ffd9ae":"rgba(235,244,255,.55)";
+      ctx.lineWidth=fc.b.highlight?2.4:1.2;ctx.stroke();
+    });
+    bodies.forEach(function(b){
+      var c=P.pt(b.p);
+      ctx.fillStyle="rgba(255,255,255,.9)";
+      ctx.beginPath();ctx.arc(c[0],c[1],2.6,0,7);ctx.fill();
+    });
+  }
+  sim.drawBodies=drawBodies;
+  function drawAABB(P,bb,color,fillAlpha){
+    var mn=bb.mn,mx=bb.mx,c=[];
+    [mn[2],mx[2]].forEach(function(z){[mn[1],mx[1]].forEach(function(y){[mn[0],mx[0]].forEach(function(x){c.push([x,y,z]);});});});
+    var quads=[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]];
+    quads.forEach(function(q){
+      ctx.beginPath();
+      q.forEach(function(idx,j){var p=P.pt(c[idx]);j?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});
+      ctx.closePath();ctx.fillStyle=color.replace("A",String(fillAlpha));ctx.fill();
+    });
+    var edges=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+    edges.forEach(function(e){line3(P,c[e[0]],c[e[1]],color.replace("A",".95"),1.8,[6,5]);});
+  }
+  sim.drawAABB=drawAABB;
+  function drawArrow(P,from,dir,color,label,opts){
+    opts=opts||{};
+    var to=vadd(from,dir),a=P.pt(from),b=P.pt(to);
+    var ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
+    ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=opts.width||3.5;ctx.lineCap="round";
+    if(opts.dash)ctx.setLineDash(opts.dash);
+    ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();ctx.moveTo(b[0],b[1]);
+    ctx.lineTo(b[0]-13*Math.cos(ang-.45),b[1]-13*Math.sin(ang-.45));
+    ctx.lineTo(b[0]-13*Math.cos(ang+.45),b[1]-13*Math.sin(ang+.45));
+    ctx.closePath();ctx.fill();
+    if(label){
+      ctx.font=opts.font||"700 17px 'IBM Plex Mono',monospace";
+      ctx.fillText(label,b[0]+(opts.labelDx!=null?opts.labelDx:9),b[1]+(opts.labelDy!=null?opts.labelDy:-7));
+    }
+    ctx.restore();
+  }
+  sim.drawArrow=drawArrow;
+  function drawMarker(P,point,color,label,dx,dy){
+    var p=P.pt(point);
+    ctx.save();
+    ctx.fillStyle=color;ctx.strokeStyle="#fff";ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.arc(p[0],p[1],7,0,7);ctx.fill();ctx.stroke();
+    ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(p[0],p[1],2.4,0,7);ctx.fill();
+    if(label){
+      ctx.font="900 13px 'Noto Sans JP',sans-serif";ctx.fillStyle=color;
+      ctx.fillText(label,p[0]+(dx||11),p[1]+(dy||4));
+    }
+    ctx.restore();
+  }
+  sim.drawMarker=drawMarker;
+  function drawTorqueArc(P,center,axis,color,label,radius){
+    var n=vnorm(axis);
+    var u=vnorm(vcross(n,Math.abs(n[1])<.9?[0,1,0]:[1,0,0]));
+    var v=vcross(n,u),R=radius||.95,pts=[];
+    for(var i=0;i<=40;i++){
+      var t=-2.5+4.4*i/40;
+      pts.push(P.pt(vadd(center,vadd(vscale(u,Math.cos(t)*R),vscale(v,Math.sin(t)*R)))));
+    }
+    ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=3.5;ctx.lineCap="round";
+    ctx.beginPath();pts.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});ctx.stroke();
+    var b=pts[pts.length-1],a=pts[pts.length-4];
+    var ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
+    ctx.beginPath();ctx.moveTo(b[0]+6*Math.cos(ang),b[1]+6*Math.sin(ang));
+    ctx.lineTo(b[0]-12*Math.cos(ang-.45),b[1]-12*Math.sin(ang-.45));
+    ctx.lineTo(b[0]-12*Math.cos(ang+.45),b[1]-12*Math.sin(ang+.45));
+    ctx.closePath();ctx.fill();
+    ctx.font="700 19px 'IBM Plex Mono',monospace";
+    ctx.fillText(label,pts[20][0]+8,pts[20][1]-8);
+    ctx.restore();
+  }
+  sim.drawTorqueArc=drawTorqueArc;
+  function bounceWalls(b,onHit){
+    var bounds=[BX,BY,BZ],r=b.radius*.92;
+    for(var i=0;i<3;i++){
+      if(b.p[i]>bounds[i]-r){b.p[i]=bounds[i]-r;if(b.v[i]>0){b.v[i]=-b.v[i];if(onHit)onHit(i);}}
+      if(b.p[i]<-bounds[i]+r){b.p[i]=-bounds[i]+r;if(b.v[i]<0){b.v[i]=-b.v[i];if(onHit)onHit(i);}}
+    }
+  }
+  sim.bounceWalls=bounceWalls;
+
+  if(kind===1){
+    sim.reset=function(){
+      sim.bodies=[
+        Body("cube",[-2.5,.7,-.8],[.78,-.16,-.42],1.15,"#f08a3c",[.5,.7,.2],[.55,.9,.35]),
+        Body("prism",[2.1,-1.0,.9],[-.42,.32,.5],.98,"#2fa8b5",[.3,1.1,.1],[-.7,.5,.9])];
+      setStatus("3D空間 / 重力なし / 力なし / 衝突なし（ドラッグで視点回転）");
+    };
+    sim.step=function(dt){
+      sim.bodies.forEach(function(b){
+        integrate(b,dt);
+        var bounds=[BX,BY,BZ];
+        for(var i=0;i<3;i++){
+          if(b.p[i]>bounds[i]+.8)b.p[i]=-bounds[i]-.8;
+          if(b.p[i]<-bounds[i]-.8)b.p[i]=bounds[i]+.8;
+        }
+      });
+    };
+    sim.draw=function(P){
+      drawRoom(P,false);drawBodies(P,sim.bodies);
+      var b=sim.bodies[0];
+      drawArrow(P,b.p,vscale(vnorm(b.v),1.5),"#ffb26b","v");
+      drawArrow(P,b.p,vscale(vnorm(b.w),1.15),"rgba(127,224,212,.9)","ω");
+    };
+    sim.readout=function(){
+      var b=sim.bodies[0];
+      readEl.innerHTML="p = <b>"+vecStr(b.p)+"</b>　v = <b>"+vecStr(b.v)+"</b><br>ω = <b>"+vecStr(b.w)+"</b> rad/s　v も ω も変わらない";
+    };
+  }
+
+  if(kind===2){
+    /* Shape comparison + Dzhanibekov (intermediate-axis) demo.
+       State: omega is in body (principal-axis) coordinates.
+       Euler equation: I w' + w x (I w) = tau, integrated with RK4.
+       Torque mode: tau is a unit vector along a body principal axis,
+       applied continuously, so |tau| = 1 however often buttons are pressed.
+       Preset mode: tau = 0 (free rotation) about the intermediate axis. */
+    var MASS=6;
+    function teeInertia(){
+      /* top bar + stem, size 1.4, COM at origin; masses by volume */
+      var parts=[
+        {d:[2.52,.63,.63],cy:.54,m:MASS*4/7},
+        {d:[.63,1.89,.63],cy:-.72,m:MASS*3/7}];
+      var I=[0,0,0];
+      parts.forEach(function(p){
+        I[0]+=p.m/12*(p.d[1]*p.d[1]+p.d[2]*p.d[2])+p.m*p.cy*p.cy;
+        I[1]+=p.m/12*(p.d[0]*p.d[0]+p.d[2]*p.d[2]);
+        I[2]+=p.m/12*(p.d[0]*p.d[0]+p.d[1]*p.d[1])+p.m*p.cy*p.cy;
+      });
+      return I;
+    }
+    /* appPoint: surface point (body coords) where force F is applied.
+       couple[axis]: two surface points pushed in opposite directions;
+       their separation is perpendicular to the axis, so
+       (r1-r2) x F1 = tau with |tau| = 1. */
+    var SHAPE2={
+      cube:{label:"立方体",type:"cube",size:1.75,color:"#5b8dd9",radius:1.52,
+        I:[MASS*1.75*1.75/6,MASS*1.75*1.75/6,MASS*1.75*1.75/6],inter:-1,presetAxis:0,
+        presetW:[4.4,.15,.15],perturb:[0,.03,.03],
+        faceColors:{5:"#ff3860",4:"#274b73"},markerPoint:[.9,0,0],markerLabel:"+x",
+        appPoint:[.875,.875,.875],
+        couple:[[[0,.875,0],[0,-.875,0]],[[.875,0,0],[-.875,0,0]],[[.875,0,0],[-.875,0,0]]]},
+      box:{label:"直方体",type:"box",size:1,color:"#2fa8b5",radius:1.37,
+        I:[MASS/12*(1.6*1.6+.55*.55),MASS/12*(2.2*2.2+.55*.55),MASS/12*(2.2*2.2+1.6*1.6)],
+        inter:1,presetAxis:1,
+        presetW:[.15,4.4,-.15],perturb:[.03,0,-.03],
+        faceColors:{3:"#ff3860",2:"#274b73"},markerPoint:[0,.84,0],markerLabel:"+y",
+        appPoint:[1.1,.8,.275],
+        couple:[[[0,.8,0],[0,-.8,0]],[[1.1,0,0],[-1.1,0,0]],[[1.1,0,0],[-1.1,0,0]]]},
+      tee:{label:"T字",type:"tee",size:1.4,color:"#f08a3c",radius:1.7,
+        I:teeInertia(),inter:0,presetAxis:0,
+        presetW:[4.4,.15,.15],perturb:[0,.03,.03],
+        faceColors:{5:"#ff3860",4:"#274b73"},markerPoint:[1.3,.54,0],markerLabel:"+x",
+        appPoint:[1.26,.855,.315],
+        couple:[[[0,.855,0],[0,-.855,0]],[[1.26,.54,0],[-1.26,.54,0]],[[1.26,.54,0],[-1.26,.54,0]]]}
+    };
+    /* Force F is fixed: same magnitude, same world direction, same
+       body-fixed application point every press (no randomness), and it
+       acts only while the button is held down. */
+    var FORCE_MAG=3;
+    var FORCE_VEC=vscale(vnorm([1,.35,-.4]),FORCE_MAG);
+    sim.shapeKey="tee";sim.cfg=SHAPE2.tee;sim.tau=[0,0,0];sim.mode="still";
+    sim.flips=0;sim.flipSign=1;sim.forceState=null;
+    sim.time=0;sim.omegaHist=[];sim.flipTimes=[];
+    sim.dp=[0,0,0];sim.dl=[0,0,0]; /* accumulated Δp, ΔL since reset */
+    var s2={},s2label={},s2cell={};
+    root.querySelectorAll("[data-s2]").forEach(function(el){s2[el.getAttribute("data-s2")]=el;});
+    root.querySelectorAll("[data-s2label]").forEach(function(el){s2label[el.getAttribute("data-s2label")]=el;});
+    root.querySelectorAll("[data-s2cell]").forEach(function(el){s2cell[el.getAttribute("data-s2cell")]=el;});
+    function setText(el,txt){if(el&&el.textContent!==txt)el.textContent=txt;}
+    function syncButtons(){
+      root.querySelectorAll('[data-act="shape"]').forEach(function(btn){
+        btn.setAttribute("aria-pressed",String(btn.getAttribute("data-shape")===sim.shapeKey));
+      });
+      root.querySelectorAll('[data-act="torque"]').forEach(function(btn){
+        var axis=+btn.getAttribute("data-axis");
+        btn.setAttribute("aria-pressed",String(sim.mode==="torque"&&sim.tau[axis]===1));
+      });
+      var torqueNoneBtn=root.querySelector('[data-act="torque-none"]');
+      if(torqueNoneBtn)torqueNoneBtn.setAttribute("aria-pressed",
+        String(sim.tau[0]===0&&sim.tau[1]===0&&sim.tau[2]===0));
+      var presetBtn=root.querySelector('[data-act="preset"]');
+      if(presetBtn)presetBtn.setAttribute("aria-pressed",String(sim.mode==="free"));
+      var forceBtn=root.querySelector('[data-act="force"]');
+      if(forceBtn)forceBtn.setAttribute("aria-pressed",String(!!sim.forceState));
+    }
+    function rotVec(R,v){ /* body -> world */
+      return [vdot(R[0],v),vdot(R[1],v),vdot(R[2],v)];
+    }
+    function rotVecT(R,v){ /* world -> body */
+      return [R[0][0]*v[0]+R[1][0]*v[1]+R[2][0]*v[2],
+              R[0][1]*v[0]+R[1][1]*v[1]+R[2][1]*v[2],
+              R[0][2]*v[0]+R[1][2]*v[1]+R[2][2]*v[2]];
+    }
+    /* total torque in body coords: selected tau plus r x F from the
+       force applied at the surface point (offset from the COM) */
+    function tauTotalBody(q){
+      var t=sim.tau.slice();
+      if(sim.forceState){
+        var R=quatMat(q||sim.b.q);
+        var fBody=rotVecT(R,sim.forceState.fWorld);
+        t=vadd(t,vcross(sim.cfg.appPoint,fBody));
+      }
+      return t;
+    }
+    function alphaOf(w,q){
+      var I=sim.cfg.I,L=[I[0]*w[0],I[1]*w[1],I[2]*w[2]];
+      var gyro=vcross(w,L),tau=tauTotalBody(q);
+      return [(tau[0]-gyro[0])/I[0],(tau[1]-gyro[1])/I[1],(tau[2]-gyro[2])/I[2]];
+    }
+    function placeBody(v,w){
+      var cfg=sim.cfg;
+      sim.b=Body(cfg.type,[-.55,0,0],v,cfg.size,cfg.color,[0,0,0],w);
+      sim.b.radius=cfg.radius;sim.b.faceColors=cfg.faceColors;
+      sim.bodies=[sim.b];sim.tau=[0,0,0];
+      sim.flips=0;sim.forceState=null;
+      sim.flipSign=(cfg.inter>=0&&w[cfg.inter]<0)?-1:1;
+      sim.time=0;sim.flipTimes=[];
+      sim.omegaHist=[[0,w[cfg.inter>=0?cfg.inter:cfg.presetAxis]]];
+      sim.dp=[0,0,0];sim.dl=[0,0,0];
+    }
+    sim.preset=function(){
+      var cfg=sim.cfg;
+      /* Intermediate-axis component 4.40 with only a 0.15 perturbation on
+         the other axes (signs chosen on the unstable manifold): the spin
+         looks stable for ~2 s, then flips suddenly, and keeps flipping
+         roughly every 4 s. (With a smaller spin/perturbation the first
+         flip takes ~3 s but later flips are ~7 s apart.)
+         No translational drift, so the pink end can be tracked against L. */
+      placeBody([0,0,0],cfg.presetW.slice());
+      sim.mode="free";
+      if(cfg.inter<0)
+        setStatus("立方体・自由回転（τ = 0）：ω = "+vecStr(sim.b.w)+
+          "。Ix = Iy = Iz なので ωx の符号は変わらず、ピンクの +x 端は反転しない");
+      else
+        setStatus(cfg.label+"・自由回転（τ = 0）：ω = "+vecStr(sim.b.w)+
+          "（中間軸 "+"xyz"[cfg.inter]+" が主、他軸のずれは 0.15 だけ）→ 安定回転が約2秒続いたあと、ピンクの "+cfg.markerLabel+" 端が急に反転し、その後も約4秒ごとに反転します");
+      syncButtons();
+    };
+    /* Reset (and the initial state, and shape switches) leave the body
+       perfectly still: v = 0, omega = 0, tau = 0. */
+    sim.reset=function(){
+      placeBody([0,0,0],[0,0,0]);
+      sim.mode="still";
+      setStatus(sim.cfg.label+"・静止（v = 0、ω = 0、τ = 0）：力 F を長押しするか、トルク／中間軸プリセットで動かす");
+      syncButtons();
+    };
+    sim.setShape=function(key){
+      if(!SHAPE2[key])return;
+      sim.shapeKey=key;sim.cfg=SHAPE2[key];
+      sim.reset();
+    };
+    /* Hold-to-apply force at the surface point offset from the COM:
+       Δp grows while held and r x F also spins the body; on release the
+       body keeps its velocity and angular velocity. */
+    sim.forceStart=function(){
+      if(sim.forceState)return;
+      sim.forceState={fWorld:FORCE_VEC.slice(),t:0};
+      setStatus("作用点（重心から r = "+vecStr(sim.cfg.appPoint)+"）に F = "+vecStr(FORCE_VEC)+
+        "（|F| = "+FORCE_MAG.toFixed(2)+" 固定）を加えています → 離すと止まる");
+      sim.playing=true;syncToggle(sim);
+      syncButtons();
+    };
+    sim.forceEnd=function(){
+      if(!sim.forceState)return;
+      var held=sim.forceState.t;
+      sim.forceState=null;
+      setStatus("F 終了（|F| = "+FORCE_MAG.toFixed(2)+" を "+held.toFixed(1)+
+        " 秒）：Δp = "+vecStr(sim.dp)+"（|Δp| = "+vlen(sim.dp).toFixed(2)+
+        "）だけ運動量が変わり、そのまま等速運動＋回転");
+      syncButtons();
+    };
+    sim.torque=function(axis){
+      sim.tau=[0,0,0];sim.tau[axis]=1;sim.mode="torque";
+      setStatus("τ = "+vecStr(sim.tau)+"、|τ| = 1 を継続中：両端の作用点を逆向きに押す偶力　I⁻¹τ = "+(1/sim.cfg.I[axis]).toFixed(2));
+      syncButtons();
+      sim.playing=true;syncToggle(sim);
+    };
+    /* Torque off: clear only the applied torque (tau = 0, so the couple
+       arrows / tau axis / curved arrow disappear). Velocity and angular
+       velocity are kept, so the body continues in free rotation. */
+    sim.torqueOff=function(){
+      sim.tau=[0,0,0];sim.mode="none";
+      var cfg=sim.cfg,w=sim.b.w;
+      var others=cfg.inter>=0?[0,1,2].filter(function(i){return i!==cfg.inter;}):[];
+      var pureInter=cfg.inter>=0&&Math.abs(w[cfg.inter])>.05&&
+        others.every(function(i){return Math.abs(w[i])<.01;});
+      if(Math.abs(w[cfg.inter>=0?cfg.inter:cfg.presetAxis])>.4)
+        sim.flipSign=w[cfg.inter>=0?cfg.inter:cfg.presetAxis]<0?-1:1;
+      if(pureInter&&!sim.forceState){
+        setStatus("トルクなし：τ = (0.00, 0.00, 0.00)、|τ| = 0。ただし ω = "+vecStr(w)+
+          " と中間軸 "+"xyz"[cfg.inter]+" にぴったり合っていて、ずれがほぼゼロなので<b>このままでは反転しません</b>。"+
+          (Math.abs(w[cfg.inter])<1.6?
+            "反転を早く見たい場合は τ を中間軸にかけ直して |ω"+"xyz"[cfg.inter]+"| を 2 前後まで上げてから、":"")+
+          "「わずかなずれを加える」を押してください");
+      }else{
+        setStatus("トルクなし：τ = "+vecStr(sim.tau)+"、|τ| = 0"+
+          (vlen(w)>.001?
+            "。その時点の角速度 ω = "+vecStr(w)+" のまま自由回転":"。静止のまま")+
+          (sim.forceState?"（力 F の r×F は継続中）":""));
+      }
+      syncButtons();
+      sim.playing=true;syncToggle(sim);
+    };
+    /* Explicit small perturbation: +-0.03 on the non-intermediate axes.
+       This is the seed the intermediate-axis instability needs; without it
+       a perfectly axis-aligned spin stays stable forever. */
+    sim.perturb=function(){
+      var cfg=sim.cfg;
+      if(cfg.inter<0){
+        setStatus("立方体は Ix = Iy = Iz で中間軸がないため、ずれを加えても反転しません（直方体か T字で試してください）");
+        return;
+      }
+      var d=cfg.perturb.slice();
+      var others=[0,1,2].filter(function(i){return i!==cfg.inter;});
+      if(sim.b.w[cfg.inter]<0)d[others[1]]*=-1; /* keep the unstable direction */
+      sim.b.w=sim.b.w.map(function(c,i){return c+d[i];});
+      if(Math.abs(sim.b.w[cfg.inter])>.4)sim.flipSign=sim.b.w[cfg.inter]<0?-1:1;
+      var spinning=Math.abs(sim.b.w[cfg.inter])>.2;
+      setStatus("わずかなずれ Δω = "+vecStr(d)+" を加えました → ω = "+vecStr(sim.b.w)+"。"+
+        (vlen(sim.tau)>0?"トルクがかかっている間は自由回転の反転にならないので、「トルクなし（τ=0）」も押してください":
+         spinning?"τ = 0 の自由回転でこの小さなずれが育ち、数秒でピンクの "+cfg.markerLabel+" 端が反転します（右下グラフの ω"+"xyz"[cfg.inter]+" の符号に注目）":
+         "まだ中間軸まわりの回転が小さいので、先に τ を中間軸（"+"xyz"[cfg.inter]+"）にかけて回してから τ = 0 にしてください"));
+      sim.playing=true;syncToggle(sim);
+      syncButtons();
+    };
+    sim.step=function(dt){
+      var b=sim.b;
+      sim.time+=dt;
+      /* momentum bookkeeping: Δp = ∫F dt, ΔL = ∫τ dt (world frame) */
+      var R0=quatMat(b.q);
+      sim.dl=vadd(sim.dl,vscale(rotVec(R0,tauTotalBody(b.q)),dt));
+      if(sim.forceState){
+        var fv=sim.forceState.fWorld;
+        sim.dp=vadd(sim.dp,vscale(fv,dt));
+        b.v=clampMag(vadd(b.v,vscale(fv,dt/MASS)),2.0);
+        sim.forceState.t+=dt; /* held duration; ends on button release */
+      }
+      b.p=vadd(b.p,vscale(b.v,dt));
+      var bounds=[BX,BY,BZ];
+      for(var i=0;i<3;i++){
+        if(b.p[i]>bounds[i]+.9)b.p[i]=-bounds[i]-.9;
+        if(b.p[i]<-bounds[i]-.9)b.p[i]=bounds[i]+.9;
+      }
+      /* RK4 on (q, omega_body): q' = 1/2 q (0,omega), omega' from Euler eq. */
+      function deriv(q,w){
+        var dq=quatMul(q,[0,w[0],w[1],w[2]]);
+        return {dq:[.5*dq[0],.5*dq[1],.5*dq[2],.5*dq[3]],dw:alphaOf(w,q)};
+      }
+      var steps=Math.max(1,Math.ceil(dt/.0025)),h=dt/steps;
+      for(var s=0;s<steps;s++){
+        var q=b.q,w=b.w;
+        var k1=deriv(q,w);
+        var k2=deriv(q.map(function(c,j){return c+h/2*k1.dq[j];}),
+                     w.map(function(c,j){return c+h/2*k1.dw[j];}));
+        var k3=deriv(q.map(function(c,j){return c+h/2*k2.dq[j];}),
+                     w.map(function(c,j){return c+h/2*k2.dw[j];}));
+        var k4=deriv(q.map(function(c,j){return c+h*k3.dq[j];}),
+                     w.map(function(c,j){return c+h*k3.dw[j];}));
+        b.q=q.map(function(c,j){return c+h/6*(k1.dq[j]+2*k2.dq[j]+2*k3.dq[j]+k4.dq[j]);});
+        b.w=w.map(function(c,j){return c+h/6*(k1.dw[j]+2*k2.dw[j]+2*k3.dw[j]+k4.dw[j]);});
+        var l=Math.hypot(b.q[0],b.q[1],b.q[2],b.q[3])||1;
+        b.q=b.q.map(function(c){return c/l;});
+      }
+      var graphAxis=sim.cfg.inter>=0?sim.cfg.inter:sim.cfg.presetAxis;
+      sim.omegaHist.push([sim.time,b.w[graphAxis]]);
+      while(sim.omegaHist.length&&sim.omegaHist[0][0]<sim.time-14)sim.omegaHist.shift();
+      if(sim.cfg.inter>=0){
+        var wi=b.w[sim.cfg.inter];
+        var sign=wi>.4?1:wi<-.4?-1:sim.flipSign;
+        if(sign!==sim.flipSign){
+          sim.flipSign=sign;sim.flips++;sim.flipTimes.push(sim.time);
+          setStatus("<b>反転 "+sim.flips+" 回目</b>（経過 "+sim.time.toFixed(1)+" 秒）：ピンクの "+sim.cfg.markerLabel+
+            " 端が L の反対側へ入れ替わり、中間軸成分 ω"+"xyz"[sim.cfg.inter]+" の符号が逆になった（"+
+            (sim.mode==="torque"?"τ = "+vecStr(sim.tau)+"、|τ| = 1":
+             sim.forceState?"F を加えている間":"自由回転 τ = 0")+"）");
+        }
+      }
+    };
+    sim.draw=function(P){
+      drawRoom(P,false);drawBodies(P,sim.bodies);
+      var b=sim.b,R=quatMat(b.q);
+      var axisColors=["#ff9a5c","#7fe0d4","#a9c8ff"];
+      for(var j=0;j<3;j++){
+        var axis=[R[0][j],R[1][j],R[2][j]];
+        var end=vadd(b.p,vscale(axis,1.55));
+        line3(P,b.p,end,axisColors[j],2);
+        var ep=P.pt(end);
+        ctx.save();ctx.font="700 15px 'IBM Plex Mono',monospace";
+        ctx.fillStyle=axisColors[j];ctx.fillText("xyz"[j],ep[0]+5,ep[1]-5);ctx.restore();
+      }
+      var omegaWorld=rotVec(R,b.w);
+      var I=sim.cfg.I;
+      var lWorld=rotVec(R,[I[0]*b.w[0],I[1]*b.w[1],I[2]*b.w[2]]);
+      /* torque as a couple: two opposite pushes at surface points,
+         plus the rotation axis line and the curved τ arrow */
+      if(sim.mode==="torque"){
+        var axis2=sim.tau[0]===1?0:sim.tau[1]===1?1:2;
+        var axisW=[R[0][axis2],R[1][axis2],R[2][axis2]];
+        line3(P,vsub(b.p,vscale(axisW,2.05)),vadd(b.p,vscale(axisW,2.05)),
+          "rgba(255,122,47,.75)",2.5,[9,7]);
+        var axEnd=P.pt(vadd(b.p,vscale(axisW,2.05)));
+        ctx.save();ctx.font="900 15px 'Noto Sans JP',sans-serif";ctx.fillStyle="#ff9a5c";
+        ctx.fillText("τ軸 ("+"xyz"[axis2]+")",axEnd[0]+8,axEnd[1]-6);ctx.restore();
+        var pts=sim.cfg.couple[axis2];
+        var sep=vsub(pts[0],pts[1]);
+        var wBody=vnorm(vcross(sim.tau,vnorm(sep))); /* push dir at pts[0] */
+        var wWorld=rotVec(R,wBody);
+        pts.forEach(function(rBody,i){
+          var point=vadd(b.p,rotVec(R,rBody));
+          var dir=vscale(wWorld,(i===0?1:-1)*.95);
+          drawArrow(P,point,dir,"#ff7a2f",i===0?"+F":"−F",
+            {width:4,labelDx:8,labelDy:-8});
+          drawMarker(P,point,"#ff7a2f","作用点",11,i===0?16:16);
+        });
+        drawTorqueArc(P,b.p,axisW,"#ffb26b","τ",.72);
+      }
+      /* force F at its surface application point, arm r from the COM */
+      if(sim.forceState){
+        var rWorld=rotVec(R,sim.cfg.appPoint);
+        var appPoint=vadd(b.p,rWorld);
+        line3(P,b.p,appPoint,"rgba(255,217,174,.95)",2.5,[7,6]);
+        var rMid=P.pt(vadd(b.p,vscale(rWorld,.55)));
+        ctx.save();ctx.font="700 17px 'IBM Plex Mono',monospace";ctx.fillStyle="#ffd9ae";
+        ctx.fillText("r",rMid[0]+8,rMid[1]-6);ctx.restore();
+        drawArrow(P,appPoint,vscale(vnorm(sim.forceState.fWorld),1.35),"#ff7a2f","F",
+          {width:4.5,font:"900 20px 'IBM Plex Mono',monospace"});
+        drawMarker(P,appPoint,"#ff7a2f","作用点",12,18);
+        var tauF=vcross(rWorld,sim.forceState.fWorld);
+        if(vlen(tauF)>.05)
+          drawTorqueArc(P,b.p,vnorm(tauF),"rgba(255,178,107,.85)","r×F",.58);
+      }
+      /* momentum vectors from the COM: p = mv and L = Iω (ω for reference) */
+      if(vlen(b.v)>.03)
+        drawArrow(P,b.p,vscale(vnorm(b.v),Math.min(1.55,.5+vlen(b.v)*.6)),
+          "#ffb26b","p=mv",{width:3.5,labelDy:16});
+      /* intermediate axis through the body (white dashed), so the pink
+         + end can be seen swapping sides relative to the fixed L line */
+      var interAxis=sim.cfg.inter>=0?sim.cfg.inter:sim.cfg.presetAxis;
+      var interW=[R[0][interAxis],R[1][interAxis],R[2][interAxis]];
+      line3(P,vsub(b.p,vscale(interW,2.05)),vadd(b.p,vscale(interW,2.05)),
+        "rgba(255,255,255,.5)",2,[4,6]);
+      if(vlen(lWorld)>.05){
+        var lDir=vnorm(lWorld);
+        var lFixed=vlen(sim.tau)===0&&!sim.forceState;
+        line3(P,vsub(b.p,vscale(lDir,2.2)),vadd(b.p,vscale(lDir,2.2)),
+          "rgba(201,167,255,.45)",2,[8,6]);
+        drawArrow(P,b.p,vscale(lDir,2.05),"#c9a7ff",lFixed?"L（空間固定）":"L=Iω",
+          {width:3.5,dash:[8,5],labelDy:-10});
+      }
+      if(vlen(omegaWorld)>.05)
+        drawArrow(P,b.p,vscale(vnorm(omegaWorld),1.05),"rgba(255,255,255,.92)","ω",
+          {width:2.5,labelDy:14});
+      /* pink marker on the + end of the intermediate (or spin) axis */
+      drawMarker(P,vadd(b.p,rotVec(R,sim.cfg.markerPoint)),"#ff3860",
+        sim.cfg.markerLabel,12,-10);
+      drawMomentumPanel(P,b,lWorld);
+      drawOmegaGraph(P,b);
+    };
+    function drawOmegaGraph(P,b){
+      var cfg=sim.cfg,axis=cfg.inter>=0?cfg.inter:cfg.presetAxis;
+      var hist=sim.omegaHist;
+      if(!hist||hist.length<2)return;
+      var gw=P.w<460?Math.min(212,P.w-28):248,gh=P.w<460?88:104;
+      var x=P.w-gw-14,y=P.h-gh-14;
+      if(gw<150||y<110)return;
+      var t1=Math.max(6,sim.time),t0=Math.max(0,t1-14);
+      var maxAbs=1;
+      hist.forEach(function(pt){maxAbs=Math.max(maxAbs,Math.abs(pt[1]));});
+      maxAbs*=1.15;
+      var px=x+12,py=y+50,pw=gw-24,ph=gh-62;
+      function gx(t){return px+pw*(t-t0)/(t1-t0);}
+      function gy(v){return py+ph/2-(v/maxAbs)*(ph/2);}
+      ctx.save();
+      ctx.fillStyle="rgba(13,24,40,.85)";
+      roundRect(ctx,x,y,gw,gh,12);ctx.fill();
+      ctx.strokeStyle="rgba(150,190,235,.4)";ctx.lineWidth=1;ctx.stroke();
+      ctx.font="700 13px 'Noto Sans JP',sans-serif";ctx.fillStyle="#eaf1fa";
+      var wi=b.w[axis];
+      ctx.fillText("ω"+"xyz"[axis]+(cfg.inter>=0?"（中間軸）":"（回転軸）")+" = "+
+        (wi>=0?"+":"")+fmt(wi),x+12,y+20);
+      ctx.fillStyle="#ff3860";
+      ctx.beginPath();ctx.arc(x+17,y+36,5,0,7);ctx.fill();
+      ctx.fillStyle="#ffd9e4";ctx.font="700 11.5px 'Noto Sans JP',sans-serif";
+      ctx.fillText("ピンク端＝中間軸"+cfg.markerLabel+"側",x+27,y+40);
+      ctx.strokeStyle="rgba(255,255,255,.45)";ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(px,gy(0));ctx.lineTo(px+pw,gy(0));ctx.stroke();
+      ctx.fillStyle="rgba(234,241,250,.75)";
+      ctx.font="600 11px 'IBM Plex Mono',monospace";
+      ctx.fillText("+",px+2,gy(0)-4);ctx.fillText("−",px+2,gy(0)+13);
+      ctx.strokeStyle="rgba(255,56,96,.65)";ctx.setLineDash([4,4]);
+      sim.flipTimes.forEach(function(ft){
+        if(ft<t0||ft>t1)return;
+        ctx.beginPath();ctx.moveTo(gx(ft),py);ctx.lineTo(gx(ft),py+ph);ctx.stroke();
+      });
+      ctx.setLineDash([]);
+      ctx.strokeStyle="#7fe0d4";ctx.lineWidth=2.5;ctx.lineJoin="round";
+      ctx.beginPath();
+      hist.forEach(function(pt,i){
+        var X=gx(Math.max(pt[0],t0)),Y=gy(pt[1]);
+        i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);
+      });
+      ctx.stroke();
+      ctx.fillStyle="#7fe0d4";
+      ctx.beginPath();ctx.arc(gx(sim.time),gy(wi),3.5,0,7);ctx.fill();
+      ctx.restore();
+    }
+    function drawMomentumPanel(P,b,lWorld){
+      var pMag=MASS*vlen(b.v),lMag=vlen(lWorld);
+      var dpMag=vlen(sim.dp),dlMag=vlen(sim.dl);
+      var x=14,y=14,w=Math.min(308,P.w-28),h=82;
+      if(w<220)return;
+      ctx.save();
+      ctx.fillStyle="rgba(13,24,40,.82)";
+      roundRect(ctx,x,y,w,h,12);ctx.fill();
+      ctx.strokeStyle="rgba(150,190,235,.4)";ctx.lineWidth=1;ctx.stroke();
+      ctx.font="700 13px 'Noto Sans JP',sans-serif";
+      var rows=[
+        {label:"運動量 p = mv",val:"|p| = "+pMag.toFixed(2),delta:"Δp = "+dpMag.toFixed(2),
+         frac:Math.min(1,dpMag/3),color:"#ffb26b"},
+        {label:"角運動量 L = Iω",val:"|L| = "+lMag.toFixed(2),delta:"ΔL = "+dlMag.toFixed(2),
+         frac:Math.min(1,dlMag/3),color:"#c9a7ff"}];
+      rows.forEach(function(row,i){
+        var ry=y+24+i*36;
+        ctx.fillStyle="#eaf1fa";ctx.fillText(row.label,x+12,ry);
+        ctx.fillStyle=row.color;
+        ctx.font="600 12.5px 'IBM Plex Mono',monospace";
+        ctx.fillText(row.val,x+122,ry);
+        ctx.fillText(row.delta,x+212,ry);
+        ctx.font="700 13px 'Noto Sans JP',sans-serif";
+        ctx.fillStyle="rgba(255,255,255,.16)";
+        roundRect(ctx,x+12,ry+7,w-24,7,3.5);ctx.fill();
+        if(row.frac>0){
+          ctx.fillStyle=row.color;
+          roundRect(ctx,x+12,ry+7,Math.max(7,(w-24)*row.frac),7,3.5);ctx.fill();
+        }
+      });
+      ctx.restore();
+    }
+    sim.readout=function(){
+      var b=sim.b,cfg=sim.cfg,I=cfg.I;
+      var order=[0,1,2].sort(function(a,c){return I[a]-I[c];});
+      var rank={};rank[order[0]]="最小";rank[order[1]]="中間";rank[order[2]]="最大";
+      for(var j=0;j<3;j++){
+        setText(s2label[j],"I"+"xyz"[j]+(cfg.inter<0?"":"（"+rank[j]+"）"));
+        setText(s2["i"+j],I[j].toFixed(2));
+        if(s2cell[j])s2cell[j].classList.toggle("active",cfg.inter===j);
+      }
+      setText(s2.tau,vecStr(sim.tau));
+      setText(s2.taumag,vlen(sim.tau).toFixed(2));
+      setText(s2.flips,cfg.inter<0?"0（中間軸なし）":String(sim.flips));
+      var invTau=[sim.tau[0]/I[0],sim.tau[1]/I[1],sim.tau[2]/I[2]];
+      var rAxis=cfg.inter>=0?cfg.inter:cfg.presetAxis;
+      readEl.innerHTML="ω（物体）= <b>"+vecStr(b.w)+"</b>　|ω| = <b>"+vlen(b.w).toFixed(2)+"</b> rad/s　"+
+        "ω"+"xyz"[rAxis]+(cfg.inter>=0?"（中間軸）":"（回転軸）")+" = <b>"+
+        (b.w[rAxis]>=0?"+":"")+fmt(b.w[rAxis])+"</b>　"+
+        "|F| = <b>"+FORCE_MAG.toFixed(2)+"</b>"+(sim.forceState?"（加えています）":"")+"<br>"+
+        "α（物体）= <b>"+vecStr(alphaOf(b.w,b.q))+"</b>　"+
+        "|Δp| = <b>"+vlen(sim.dp).toFixed(2)+"</b>　|ΔL| = <b>"+vlen(sim.dl).toFixed(2)+"</b>";
+    };
+  }
+
+  if(kind===3){
+    var COLORS=["#f08a3c","#2fa8b5","#5b8dd9","#e56b8c","#7bb661","#9a7bd8","#d9b23c","#4fc3a1"];
+    var TYPES=["cube","prism","pyramid","octa","sphere"];
+    sim.N=10;sim.useBBox=true;sim.showBBox=true;sim.stats=null;sim.hitPair=null;
+    var statEls={};
+    root.querySelectorAll("[data-stat]").forEach(function(el){statEls[el.getAttribute("data-stat")]=el;});
+    var cellEls={};
+    root.querySelectorAll("[data-cell]").forEach(function(el){cellEls[el.getAttribute("data-cell")]=el;});
+    sim.reset=function(){
+      var rnd=mulberry(1234+sim.N*77);
+      var size=Math.max(.46,Math.min(1.02,2.5/Math.sqrt(sim.N)));
+      sim.bodies=[];sim.hitPair=null;sim.stopped=false;sim.candidateSet={};
+      var tries=0;
+      while(sim.bodies.length<sim.N&&tries<4000){
+        tries++;
+        var i=sim.bodies.length;
+        var p=[(rnd()*2-1)*(BX-.75),(rnd()*2-1)*(BY-.65),(rnd()*2-1)*(BZ-.65)];
+        var ok=true;
+        for(var j=0;j<sim.bodies.length;j++){
+          if(vlen(vsub(p,sim.bodies[j].p))<size*1.35){ok=false;break;}
+        }
+        if(!ok&&tries<3000)continue;
+        var dir=vnorm([rnd()*2-1,rnd()*2-1,rnd()*2-1]);
+        sim.bodies.push(Body(TYPES[i%TYPES.length],p,vscale(dir,(.34+rnd()*.22)*Math.min(1.15,Math.sqrt(10/sim.N))),
+          size*(0.88+rnd()*.3),COLORS[i%COLORS.length],
+          [rnd()*3,rnd()*3,rnd()*3],[(rnd()-.5)*1.6,(rnd()-.5)*1.6,(rnd()-.5)*1.6]));
+      }
+      setStatus(sim.useBBox?"接近中…（ボックス判定あり：候補だけ厳密判定）":"接近中…（ボックス判定なし：全ペアで厳密判定）");
+      sim.computeStats();
+    };
+    sim.computeStats=function(){
+      var bs=sim.bodies,N=bs.length;
+      bs.forEach(function(b){b._aabb=aabbOf(worldVerts(b));b.highlight=false;});
+      var all=N*(N-1)/2,cand=0,triAll=0,triCand=0;
+      sim.candidateSet={};
+      for(var i=0;i<N;i++)for(var j=i+1;j<N;j++){
+        var tc=bs[i].shape.tris*bs[j].shape.tris;
+        triAll+=tc;
+        if(aabbOverlap(bs[i]._aabb,bs[j]._aabb)){
+          cand++;triCand+=tc;sim.candidateSet[i]=true;sim.candidateSet[j]=true;
+        }
+      }
+      sim.stats={N:N,all:all,cand:cand,triAll:triAll,triCand:triCand,
+        cur:sim.useBBox?triCand:triAll,
+        reduction:triAll?Math.max(0,(1-triCand/triAll)*100):0};
+      if(sim.hitPair){bs[sim.hitPair[0]].highlight=true;bs[sim.hitPair[1]].highlight=true;}
+      return sim.stats;
+    };
+    sim.step=function(dt){
+      if(sim.stopped)return;
+      sim.bodies.forEach(function(b){integrate(b,dt);bounceWalls(b);});
+      sim.computeStats();
+      var bs=sim.bodies;
+      for(var i=0;i<bs.length;i++)for(var j=i+1;j<bs.length;j++){
+        var d=vlen(vsub(bs[i].p,bs[j].p));
+        if(d<(bs[i].radius+bs[j].radius)*.94){
+          sim.stopped=true;sim.hitPair=[i,j];sim.playing=false;syncToggle(sim);
+          bs[i].highlight=true;bs[j].highlight=true;
+          setStatus("<b>衝突！</b> 判定完了——ここで止める（跳ね返らない）。リセットで再開");
+          return;
+        }
+      }
+      if(sim.stats.cand>0)
+        setStatus("<b>候補 "+sim.stats.cand+" ペア</b>：3Dボックスが重なった → 三角形同士を厳密判定へ");
+      else
+        setStatus(sim.useBBox?"接近中…（ボックス判定あり：候補だけ厳密判定）":"接近中…（ボックス判定なし：全ペアで厳密判定）");
+    };
+    sim.draw=function(P){
+      drawRoom(P,false);
+      drawBodies(P,sim.bodies);
+      if(sim.showBBox){
+        sim.bodies.forEach(function(b,i){
+          var isHit=sim.hitPair&&(sim.hitPair[0]===i||sim.hitPair[1]===i);
+          var isCand=!!sim.candidateSet[i];
+          var col=isHit?"rgba(255,90,60,A)":isCand?"rgba(255,178,107,A)":"rgba(150,190,235,A)";
+          drawAABB(P,b._aabb,col,isHit?.16:isCand?.11:.045);
+        });
+      }
+      if(sim.stopped){
+        ctx.save();
+        ctx.font="900 "+Math.max(30,P.w*.07)+"px 'Noto Sans JP',sans-serif";
+        ctx.textAlign="center";
+        var tw=ctx.measureText("衝突！").width;
+        ctx.fillStyle="rgba(16,28,46,.6)";
+        roundRect(ctx,P.w/2-tw/2-26,P.h/2-46,tw+52,72,16);ctx.fill();
+        ctx.fillStyle="#ffb26b";ctx.fillText("衝突！",P.w/2,P.h/2+8);
+        ctx.restore();
+      }
+    };
+    sim.readout=function(){
+      var s=sim.stats||sim.computeStats();
+      var label=sim.stopped?"接触（停止）":s.cand>0?"候補 → 厳密判定中":"候補なし";
+      readEl.innerHTML="状態：<b>"+label+"</b>";
+      var vals={n:s.N,all:s.all.toLocaleString(),cand:s.cand.toLocaleString(),
+        triAll:s.triAll.toLocaleString(),triCand:s.triCand.toLocaleString(),
+        reduction:s.reduction.toFixed(1)+"%",cur:s.cur.toLocaleString()};
+      Object.keys(vals).forEach(function(k){
+        if(statEls[k]&&statEls[k].textContent!==String(vals[k]))statEls[k].textContent=vals[k];
+      });
+      if(cellEls.triAll)cellEls.triAll.classList.toggle("active",!sim.useBBox);
+      if(cellEls.triCand)cellEls.triCand.classList.toggle("active",sim.useBBox);
+    };
+    sim.setBBoxMode=function(use){
+      sim.useBBox=use;sim.computeStats();
+      var btn=root.querySelector('[data-act="bbox-mode"]');
+      if(btn){btn.textContent="ボックス判定: "+(use?"あり":"なし");btn.setAttribute("aria-pressed",String(use));}
+      if(!sim.stopped)setStatus(use?"ボックス判定<b>あり</b>：重なった候補ペアだけ三角形判定":"ボックス判定<b>なし</b>：全ペアで三角形判定（候補数は比較用）");
+    };
+    sim.setBBoxView=function(show){
+      sim.showBBox=show;
+      var btn=root.querySelector('[data-act="bbox-view"]');
+      if(btn){btn.textContent="ボックス表示: "+(show?"ON":"OFF");btn.setAttribute("aria-pressed",String(show));}
+    };
+    var slider=root.querySelector('[data-role="n-slider"]');
+    var nVal=root.querySelector('[data-role="n-val"]');
+    if(slider){
+      slider.addEventListener("input",function(ev){
+        ev.stopPropagation();
+        sim.N=+slider.value;
+        if(nVal)nVal.textContent=slider.value;
+        sim.reset();sim.playing=true;syncToggle(sim);sim.render();
+      });
+      slider.addEventListener("click",function(ev){ev.stopPropagation();});
+    }
+  }
+
+  if(kind===4){
+    sim.reset=function(){
+      var seeds=[
+        ["cube",[-2.6,1.1,-.9],[.85,-.3,.45],.8,"#f08a3c"],
+        ["prism",[-.7,-1.2,.8],[.5,.7,-.55],.74,"#2fa8b5"],
+        ["pyramid",[1.2,1.0,-.6],[-.7,-.45,.6],.82,"#5b8dd9"],
+        ["octa",[2.7,-.9,.7],[-.55,.5,-.7],.7,"#e56b8c"],
+        ["sphere",[-.2,.25,-1.2],[.95,.2,.75],.66,"#7bb661"],
+        ["cube",[-2.3,-1.2,1.0],[.65,.55,-.5],.68,"#9a7bd8"]];
+      sim.bodies=seeds.map(function(s,i){
+        return Body(s[0],s[1],s[2],s[3],s[4],
+          [i*.7,i*1.1,i*.4],[.6-(i%3)*.35,.8-(i%2)*.5,.5-(i%3)*.3]);
+      });
+      sim.hits=0;sim.flash=null;
+      setStatus("無重力の箱の中：撃力で跳ね返り、回転も変わる（ドラッグで視点回転）");
+    };
+    sim.step=function(dt){
+      var bs=sim.bodies;
+      bs.forEach(function(b){
+        integrate(b,dt);
+        bounceWalls(b,function(axis){
+          var e=[0,0,0];e[axis]=1;
+          b.w=clampMag(vadd(b.w,vscale(vcross(e,b.v),.25)),3);
+        });
+      });
+      for(var i=0;i<bs.length;i++)for(var j=i+1;j<bs.length;j++){
+        var A=bs[i],B=bs[j],dvec=vsub(B.p,A.p),d=vlen(dvec);
+        var min=(A.radius+B.radius)*.94;
+        if(d>0&&d<min){
+          var n=vscale(dvec,1/d),overlap=(min-d)/2;
+          A.p=vsub(A.p,vscale(n,overlap));B.p=vadd(B.p,vscale(n,overlap));
+          var rv=vsub(B.v,A.v),vn=vdot(rv,n);
+          if(vn<0){
+            var e=.92,imp=-(1+e)*vn/2,J=vscale(n,imp);
+            A.v=vsub(A.v,J);B.v=vadd(B.v,J);
+            var vt=vsub(rv,vscale(n,vn));
+            A.w=clampMag(vadd(A.w,vscale(vcross(n,vt),.5)),3);
+            B.w=clampMag(vsub(B.w,vscale(vcross(n,vt),.5)),3);
+            sim.hits++;
+            sim.flash={p:vscale(vadd(A.p,B.p),.5),n:n,t:.5};
+            setStatus("<b>接触</b>：法線 n 方向に撃力 J を与えて跳ね返した");
+          }
+        }
+      }
+      if(sim.flash){sim.flash.t-=dt;if(sim.flash.t<=0)sim.flash=null;}
+    };
+    sim.draw=function(P){
+      drawRoom(P,true);drawBodies(P,sim.bodies);
+      if(sim.flash){
+        var f=sim.flash;
+        drawArrow(P,f.p,vscale(f.n,.95),"#ffb26b","n");
+        var p=P.pt(f.p);
+        ctx.save();ctx.strokeStyle="#ffd9ae";ctx.lineWidth=2.5;
+        ctx.beginPath();ctx.arc(p[0],p[1],13,0,7);ctx.stroke();
+        ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(p[0],p[1],3.5,0,7);ctx.fill();
+        ctx.font="700 14px 'Noto Sans JP',sans-serif";ctx.fillStyle="#ffd9ae";
+        ctx.fillText("接触点",p[0]+16,p[1]+18);ctx.restore();
+      }
+    };
+    sim.readout=function(){
+      readEl.innerHTML="物体 <b>6</b> 個　衝突 <b>"+sim.hits+"</b> 回　無重力・3D";
+    };
+  }
+
+  if(kind===5){
+    /* Ground drop: a rotating rectangular box under gravity.
+       Each ground contact applies the impulse j from the formula slides
+       (normal impulse with restitution + Coulomb friction), iterated over
+       all simultaneous contacts (sequential impulse), so the box bounces,
+       tumbles, loses sliding to friction, and finally rests.
+       omega is in world coordinates; the inertia tensor is diagonal in
+       body coordinates and rotated to world for each impulse. */
+    var GRAV=5.5, MASS5=2, REST=.38, MU=.65, GROUND=-BY;
+    var DIM=[1.7,1.0,1.2];
+    var IB=[MASS5/12*(DIM[1]*DIM[1]+DIM[2]*DIM[2]),
+            MASS5/12*(DIM[0]*DIM[0]+DIM[2]*DIM[2]),
+            MASS5/12*(DIM[0]*DIM[0]+DIM[1]*DIM[1])];
+    sim.seed=0;sim.bounces=0;sim.contacts=[];sim.contactFade=0;
+    sim.sleeping=false;sim.sleepTimer=0;sim.time=0;sim.lastImpact=-9;
+    function rotW(R,v){return [vdot(R[0],v),vdot(R[1],v),vdot(R[2],v)];} /* body->world */
+    function rotWT(R,v){return [R[0][0]*v[0]+R[1][0]*v[1]+R[2][0]*v[2],
+                                R[0][1]*v[0]+R[1][1]*v[1]+R[2][1]*v[2],
+                                R[0][2]*v[0]+R[1][2]*v[1]+R[2][2]*v[2]];} /* world->body */
+    function inertiaWorld(R,w){var wb=rotWT(R,w);return rotW(R,[IB[0]*wb[0],IB[1]*wb[1],IB[2]*wb[2]]);}
+    function invInertiaWorld(R,t){var tb=rotWT(R,t);return rotW(R,[tb[0]/IB[0],tb[1]/IB[1],tb[2]/IB[2]]);}
+    function applyImpulse(b,r,J){
+      b.v=vadd(b.v,vscale(J,1/MASS5));
+      var R=quatMat(b.q);
+      b.w=vadd(b.w,invInertiaWorld(R,vcross(r,J)));
+    }
+    function effMass(b,r,dir){
+      var R=quatMat(b.q);
+      var ang=vcross(invInertiaWorld(R,vcross(r,dir)),r);
+      return 1/MASS5+vdot(dir,ang);
+    }
+    function initFromSeed(seed){
+      var rnd=mulberry(seed*7919+13);
+      var euler=[rnd()*Math.PI*2,rnd()*Math.PI*2,rnd()*Math.PI*2];
+      var w=[(rnd()*2-1)*2.6,(rnd()*2-1)*2.6,(rnd()*2-1)*2.6];
+      if(vlen(w)<1.8)w=vscale(vnorm(w),2.2);
+      sim.b=Body("brick",[-.7,1.35,0],[(rnd()*2-1)*.5,0,(rnd()*2-1)*.3],
+        1,"#2fa8b5",euler,w);
+      sim.b.faceColors={5:"#ff3860",3:"#ffd166",4:"#274b73"};
+      sim.bodies=[sim.b];
+      sim.bounces=0;sim.contacts=[];sim.contactFade=0;
+      sim.sleeping=false;sim.sleepTimer=0;sim.time=0;sim.lastImpact=-9;
+      setStatus("シード <b>"+seed+"</b>：回転しながら落下中（ピンク面＝+x側、黄色面＝+y側）");
+    }
+    sim.reset=function(){sim.seed+=1;initFromSeed(sim.seed);};
+    sim.replay=function(){initFromSeed(sim.seed);};
+    function substep(h){
+      var b=sim.b;
+      sim.time+=h;
+      b.v[1]-=GRAV*h;
+      /* torque-free rotation: w' = I^-1(-w x (Iw)) in world frame */
+      var R=quatMat(b.q);
+      var alpha=invInertiaWorld(R,vscale(vcross(b.w,inertiaWorld(R,b.w)),-1));
+      b.w=vadd(b.w,vscale(alpha,h));
+      integrate(b,h);
+      /* keep inside the room horizontally */
+      if(b.p[0]>BX-1){b.p[0]=BX-1;if(b.v[0]>0)b.v[0]*=-.4;}
+      if(b.p[0]<-BX+1){b.p[0]=-BX+1;if(b.v[0]<0)b.v[0]*=-.4;}
+      if(b.p[2]>BZ-.9){b.p[2]=BZ-.9;if(b.v[2]>0)b.v[2]*=-.4;}
+      if(b.p[2]<-BZ+.9){b.p[2]=-BZ+.9;if(b.v[2]<0)b.v[2]*=-.4;}
+      var verts=worldVerts(b),contacts=[],maxPen=0;
+      verts.forEach(function(v,i){
+        if(v[1]<GROUND+.003){
+          var pen=GROUND-v[1];
+          maxPen=Math.max(maxPen,pen);
+          contacts.push({idx:i,r:vsub(v,b.p),pen:pen,jn:0,jt:[0,0,0],vn0:0});
+        }
+      });
+      if(!contacts.length){sim.sleepTimer=0;return;}
+      contacts.forEach(function(c){
+        c.vn0=vadd(b.v,vcross(b.w,c.r))[1];
+      });
+      var hardest=Math.min.apply(null,contacts.map(function(c){return c.vn0;}));
+      if(hardest<-1.0&&sim.time-sim.lastImpact>.3){
+        sim.bounces++;sim.lastImpact=sim.time;
+        setStatus("<b>接触</b>：接触点に法線 n 方向の撃力 J を与えて跳ね返した（"+sim.bounces+"回目）");
+      }
+      if(maxPen>0)b.p[1]+=maxPen*.9; /* positional correction: no sinking */
+      var N=[0,1,0];
+      for(var iter=0;iter<14;iter++){
+        contacts.forEach(function(c){
+          var vp=vadd(b.v,vcross(b.w,c.r));
+          var target=c.vn0<-.6?-REST*c.vn0:0;
+          var j=(target-vp[1])/effMass(b,c.r,N);
+          if(j>0){applyImpulse(b,c.r,[0,j,0]);c.jn+=j;}
+          /* Coulomb friction: cancel tangential point velocity,
+             clamped to mu * accumulated normal impulse */
+          vp=vadd(b.v,vcross(b.w,c.r));
+          var vt=[vp[0],0,vp[2]],speed=vlen(vt);
+          if(speed>1e-4&&c.jn>0){
+            var t=vscale(vt,1/speed);
+            var jtMag=speed/effMass(b,c.r,t);
+            var proposed=vsub(c.jt,vscale(t,jtMag));
+            var maxF=MU*c.jn;
+            if(vlen(proposed)>maxF)proposed=vscale(vnorm(proposed),maxF);
+            var delta=vsub(proposed,c.jt);
+            if(vlen(delta)>1e-9){applyImpulse(b,c.r,delta);c.jt=proposed;}
+          }
+        });
+      }
+      sim.contacts=contacts;sim.contactFade=.45;
+      /* gentle contact damping only at low speed, so bounces stay lively */
+      if(hardest>-.9){
+        var damp=Math.exp(-1.1*h);
+        b.v[0]*=damp;b.v[2]*=damp;b.w=vscale(b.w,Math.exp(-1.4*h));
+      }
+      /* sleep only when resting on a face (>=3 contacts), or truly still */
+      if((contacts.length>=3&&vlen(b.v)<.14&&vlen(b.w)<.18)||
+         (vlen(b.v)<.035&&vlen(b.w)<.05)){
+        sim.sleepTimer+=h;
+        if(sim.sleepTimer>.55){
+          sim.sleeping=true;b.v=[0,0,0];b.w=[0,0,0];
+          setStatus("<b>静止しました</b>（シード "+sim.seed+"、跳ね返り "+sim.bounces+
+            "回）：摩擦で滑りが消え、面で安定。リセットで別の姿勢から落とせます");
+        }
+      }else sim.sleepTimer=0;
+    }
+    sim.step=function(dt){
+      if(sim.sleeping)return;
+      var steps=Math.max(1,Math.ceil(dt/(1/240))),h=dt/steps;
+      for(var i=0;i<steps&&!sim.sleeping;i++)substep(h);
+      if(sim.contactFade>0)sim.contactFade-=dt;
+    };
+    sim.draw=function(P){
+      drawRoom(P,true);drawBodies(P,sim.bodies);
+      var b=sim.b;
+      /* gravity arrow */
+      drawArrow(P,[-BX+.7,BY-.4,-BZ+.7],[0,-1.05,0],"rgba(255,217,174,.9)","g",
+        {width:3,labelDx:8,labelDy:4});
+      if(!sim.sleeping&&vlen(b.v)>.25)
+        drawArrow(P,b.p,vscale(vnorm(b.v),Math.min(1.4,.45+vlen(b.v)*.22)),"#ffb26b","v",
+          {width:3,labelDy:16});
+      if(sim.contactFade>0&&sim.contacts.length){
+        var verts=worldVerts(b);
+        sim.contacts.forEach(function(c,i){
+          var point=verts[c.idx];
+          point=[point[0],Math.max(point[1],GROUND),point[2]];
+          drawArrow(P,point,[0,.8,0],"#7fe0d4",i===0?"n（法線）":null,
+            {width:3.5,labelDx:-64,labelDy:-4});
+          drawMarker(P,point,"#ff7a2f",i===0?"接触点":null,12,16);
+        });
+      }
+    };
+    sim.readout=function(){
+      var b=sim.b;
+      var state=sim.sleeping?"静止":(sim.contactFade>0?"接触中":"落下中");
+      readEl.innerHTML="シード <b>"+sim.seed+"</b>　状態：<b>"+state+"</b>　|v| = <b>"+
+        vlen(b.v).toFixed(2)+"</b>　|ω| = <b>"+vlen(b.w).toFixed(2)+"</b> rad/s<br>"+
+        "接触点 <b>"+(sim.contactFade>0?sim.contacts.length:0)+"</b> 個　跳ね返り <b>"+
+        sim.bounces+"</b> 回　反発係数 e = <b>"+REST+"</b>　摩擦 μ = <b>"+MU+"</b>";
+    };
+  }
+
+  sim.render=function(){
+    sim.fit();
+    var P=sim.projector();
+    ctx.clearRect(0,0,P.w,P.h);
+    sim.draw(P);
+    sim.readout();
+  };
+  /* drag to orbit the camera (does not advance slides) */
+  var dragStart=null;
+  cv.addEventListener("pointerdown",function(ev){
+    ev.stopPropagation();
+    dragStart={x:ev.clientX,y:ev.clientY,yaw:sim.cam.yaw,pitch:sim.cam.pitch};
+    sim.dragging=true;
+    try{cv.setPointerCapture(ev.pointerId);}catch(e){}
+  });
+  cv.addEventListener("pointermove",function(ev){
+    if(!dragStart)return;
+    sim.cam.yaw=dragStart.yaw-(ev.clientX-dragStart.x)*.007;
+    sim.cam.pitch=Math.max(-.25,Math.min(1.25,dragStart.pitch+(ev.clientY-dragStart.y)*.007));
+    sim.render();
+  });
+  function endDrag(){if(dragStart){dragStart=null;sim.dragging=false;sim.lastDragEnd=performance.now();}}
+  cv.addEventListener("pointerup",endDrag);
+  cv.addEventListener("pointercancel",endDrag);
+  root.querySelectorAll(".sim-btn").forEach(function(btn){
+    var act0=btn.getAttribute("data-act");
+    if(act0==="force"&&sim.forceStart){
+      /* Hold-to-apply: force acts only while the button is pressed
+         (mouse, touch long-press, or Space/Enter held while focused). */
+      var startForce=function(ev){
+        ev.preventDefault();ev.stopPropagation();
+        sim.forceStart();sim.render();
+      };
+      var endForce=function(ev){
+        if(ev)ev.stopPropagation();
+        sim.forceEnd();sim.render();
+      };
+      btn.addEventListener("pointerdown",startForce);
+      btn.addEventListener("pointerup",endForce);
+      btn.addEventListener("pointerleave",endForce);
+      btn.addEventListener("pointercancel",endForce);
+      btn.addEventListener("keydown",function(ev){
+        if((ev.key===" "||ev.key==="Enter")&&!ev.repeat)startForce(ev);
+      });
+      btn.addEventListener("keyup",function(ev){
+        if(ev.key===" "||ev.key==="Enter")endForce(ev);
+      });
+      btn.addEventListener("blur",function(){endForce(null);});
+      btn.addEventListener("contextmenu",function(ev){ev.preventDefault();});
+      btn.addEventListener("click",function(ev){ev.stopPropagation();});
+      return;
+    }
+    btn.addEventListener("click",function(ev){
+      ev.stopPropagation();
+      var act=btn.getAttribute("data-act");
+      if(act==="reset"){sim.reset();sim.playing=true;syncToggle(sim);}
+      else if(act==="replay"&&sim.replay){sim.replay();sim.playing=true;syncToggle(sim);}
+      else if(act==="toggle"){sim.playing=!sim.playing;syncToggle(sim);}
+      else if(act==="torque"&&sim.torque)sim.torque(+btn.getAttribute("data-axis"));
+      else if(act==="torque-none"&&sim.torqueOff)sim.torqueOff();
+      else if(act==="shape"&&sim.setShape){sim.setShape(btn.getAttribute("data-shape"));sim.playing=true;syncToggle(sim);}
+      else if(act==="preset"&&sim.preset){sim.preset();sim.playing=true;syncToggle(sim);}
+      else if(act==="perturb"&&sim.perturb)sim.perturb();
+      else if(act==="bbox-mode"&&sim.setBBoxMode)sim.setBBoxMode(!sim.useBBox);
+      else if(act==="bbox-view"&&sim.setBBoxView)sim.setBBoxView(!sim.showBBox);
+      sim.render();
+    });
+  });
+  sim.reset();
+  return sim;
+}
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+function syncToggle(sim){
+  var btn=sim.root.querySelector('[data-act="toggle"]');
+  if(btn)btn.textContent=sim.playing?"一時停止":"再生";
+}
+var sims={};
+document.querySelectorAll(".sim").forEach(function(root){
+  var s=makeSim(root);sims[s.kind]=s;syncToggle(s);
+});
+
+
+/* ---------- navigation ---------- */
+var slides=[].slice.call(document.querySelectorAll(".slide"));
+var cur=0;
+var notesEl=document.getElementById("notes"),notesBody=document.getElementById("notes-body");
+var overviewEl=document.getElementById("overview"),ovGrid=document.getElementById("ov-grid");
+slides.forEach(function(s,i){
+  var b=document.createElement("button");
+  b.className="ov-item";
+  b.innerHTML='<div class="n">'+(i+1)+" / "+slides.length+'</div><div class="t">'+s.getAttribute("data-title")+"</div>";
+  b.addEventListener("click",function(ev){ev.stopPropagation();go(i);overviewEl.classList.remove("open");});
+  ovGrid.appendChild(b);
+});
+function activeSim(){
+  var els=slides[cur].querySelectorAll(".sim");
+  for(var i=0;i<els.length;i++)
+    if(!els[i].hidden)return sims[+els[i].getAttribute("data-sim")];
+  return null;
+}
+/* STEP 04 demo tabs: ground drop (5) / zero-gravity multi-body (4) */
+document.querySelectorAll("[data-demo-tab]").forEach(function(tab){
+  tab.addEventListener("click",function(ev){
+    ev.stopPropagation();
+    var kind=tab.getAttribute("data-demo-tab");
+    document.querySelectorAll("[data-demo-tab]").forEach(function(t){
+      t.setAttribute("aria-selected",String(t===tab));
+    });
+    document.querySelectorAll(".demo-wrap .sim").forEach(function(el){
+      el.hidden=el.getAttribute("data-sim")!==kind;
+    });
+    var s=sims[+kind];
+    if(s){
+      if(s.kind===5&&s.sleeping)s.replay(); /* re-drop the same seed when returning */
+      if(!reduced){s.playing=true;syncToggle(s);}
+      requestAnimationFrame(function(){s.render();});
+    }
+  });
+});
+function go(i){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach(function(s,j){s.classList.toggle("active",j===cur);});
+  document.getElementById("pagenum").textContent=(cur+1)+" / "+slides.length;
+  document.getElementById("progress").style.width=((cur+1)/slides.length*100)+"%";
+  notesBody.textContent=slides[cur].getAttribute("data-note")||"";
+  [].forEach.call(ovGrid.children,function(el,j){el.classList.toggle("cur",j===cur);});
+  try{history.replaceState(null,"","#"+(cur+1));}catch(e){}
+  var s=activeSim();
+  if(s){
+    if(s.kind===5&&s.sleeping)s.replay();
+    if(!reduced&&!(s.kind===3&&s.stopped)){s.playing=true;syncToggle(s);}
+    requestAnimationFrame(function(){s.render();});
+  }
+}
+function next(){go(cur+1);} function prev(){go(cur-1);}
+document.getElementById("btn-next").addEventListener("click",function(e){e.stopPropagation();next();});
+document.getElementById("btn-prev").addEventListener("click",function(e){e.stopPropagation();prev();});
+document.getElementById("btn-notes").addEventListener("click",function(e){e.stopPropagation();notesEl.classList.toggle("open");});
+document.getElementById("btn-overview").addEventListener("click",function(e){e.stopPropagation();overviewEl.classList.toggle("open");});
+document.getElementById("btn-full").addEventListener("click",function(e){e.stopPropagation();toggleFull();});
+function toggleFull(){
+  if(document.fullscreenElement)document.exitFullscreen();
+  else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();
+}
+document.getElementById("stage").addEventListener("click",function(e){
+  if(e.target.closest("button,a,.sim"))return;
+  if(overviewEl.classList.contains("open"))return;
+  if(e.clientX<window.innerWidth*.16)prev();else next();
+});
+var tx=null,ty=null;
+document.addEventListener("touchstart",function(e){
+  if(e.target.closest&&e.target.closest(".sim")){tx=null;ty=null;return;}
+  tx=e.touches[0].clientX;ty=e.touches[0].clientY;
+},{passive:true});
+document.addEventListener("touchend",function(e){
+  if(tx===null)return;
+  var dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*1.4){dx<0?next():prev();}
+  tx=ty=null;
+},{passive:true});
+document.addEventListener("keydown",function(e){
+  var k=e.key;
+  if(k==="ArrowRight"||k==="ArrowDown"||k===" "||k==="PageDown"){e.preventDefault();next();}
+  else if(k==="ArrowLeft"||k==="ArrowUp"||k==="PageUp"){e.preventDefault();prev();}
+  else if(k==="Home")go(0);
+  else if(k==="End")go(slides.length-1);
+  else if(k==="f"||k==="F")toggleFull();
+  else if(k==="n"||k==="N")notesEl.classList.toggle("open");
+  else if(k==="o"||k==="O")overviewEl.classList.toggle("open");
+  else if(k==="Escape"){overviewEl.classList.remove("open");notesEl.classList.remove("open");}
+});
+window.addEventListener("resize",function(){var s=activeSim();if(s)s.render();});
+
+/* ---------- main loop ---------- */
+var last=performance.now();
+function loop(now){
+  var dt=Math.min(.05,(now-last)/1000);last=now;
+  var s=activeSim();
+  if(s){
+    if(s.playing)s.step(dt);
+    /* camera stays fixed unless the presenter drags it */
+    s.render();
+  }
+  requestAnimationFrame(loop);
+}
+var start=parseInt((location.hash||"").slice(1),10);
+go(isNaN(start)?0:start-1);
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
