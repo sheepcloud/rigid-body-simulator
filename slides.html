@@ -195,6 +195,40 @@ h2{font-size:clamp(26px,3.9vw,54px);font-weight:900;line-height:1.25}
 .ov-item .n{font-family:"IBM Plex Mono",monospace;color:#f59a4c;font-size:13px}
 .ov-item .t{font-weight:900;margin-top:6px;line-height:1.45;font-size:15px}
 .ov-item.cur{border-color:var(--orange);background:#2a3c58}
+.summary-slide{overflow-y:auto}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.6vw;margin-top:2.8vh}
+.summary-card{padding:2.5vh 1.7vw}
+.summary-card .when{font-family:"IBM Plex Mono",monospace;color:var(--orange);font-weight:600;font-size:clamp(13px,1.35vw,18px);letter-spacing:.14em}
+.summary-card .duration{font-size:clamp(34px,4.2vw,60px);font-weight:900;line-height:1.15;margin:.4vh 0 1.2vh}
+.summary-card.now-card{border-color:var(--orange);background:#fff6ec}
+.summary-card.now-card .duration{color:var(--orange)}
+.focus-label{margin-top:2.8vh;font-size:clamp(15px,1.8vw,24px);font-weight:900}
+.focus-label b{color:var(--orange)}
+.focus-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2vw;margin-top:1.4vh}
+.focus-item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.7vh 1.2vw;text-align:center;font-size:clamp(17px,2vw,28px);font-weight:900;box-shadow:0 8px 22px rgba(60,45,20,.05)}
+.focus-item span{display:block;font-family:"IBM Plex Mono",monospace;color:var(--orange);font-size:.58em;font-weight:600;margin-bottom:.5vh}
+.closing-banner{margin-top:2.6vh;background:var(--ink);color:#fff;border-radius:18px;padding:2.6vh 2.2vw;text-align:center;font-size:clamp(24px,3.3vw,46px);font-weight:900;line-height:1.4}
+.closing-banner b{color:var(--orange2)}
+.dialogue-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.6vw;margin-top:2.6vh}
+.dialogue-card{padding:2.2vh 1.6vw}
+.dialogue-card h3{margin-bottom:1.1vh}
+.flow{font-size:clamp(15px,1.7vw,23px);font-weight:900;line-height:1.65}
+.flow .arr{color:var(--orange);margin:0 .25em}
+.flow b{color:var(--orange)}
+.dialogue-card p{margin-top:1vh;color:var(--ink2);font-size:clamp(13px,1.45vw,19px);font-weight:500;line-height:1.55}
+.context-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.6vw;margin-top:1.8vh}
+.context-card{background:#fdf3e7;border:1px solid var(--line);border-radius:16px;padding:2vh 1.6vw}
+.context-card h3{font-size:clamp(16px,1.8vw,24px);font-weight:900;margin-bottom:.8vh}
+.context-card h3 .tag{color:var(--orange);margin-right:.5em}
+.context-card p{color:var(--ink2);font-size:clamp(13px,1.45vw,19px);font-weight:700;line-height:1.55}
+.source-note{margin-top:.9vh;color:var(--muted);font-size:clamp(11px,1.05vw,14px);font-weight:500;line-height:1.5}
+.final-row{display:grid;grid-template-columns:1.35fr 1fr;gap:1.6vw;margin-top:2.2vh;align-items:stretch}
+.final-message{background:var(--ink);color:#fff;border-radius:18px;padding:2.4vh 2vw;font-size:clamp(20px,2.55vw,36px);font-weight:900;line-height:1.5;display:flex;align-items:center}
+.final-message b{color:var(--orange2)}
+.question-box{background:#fff6ec;border:1.5px solid var(--orange);border-radius:18px;padding:2.2vh 1.6vw}
+.question-box .q-label{color:var(--orange);font-size:clamp(12px,1.25vw,16px);font-weight:900;letter-spacing:.14em;margin-bottom:.8vh}
+.question-box .q-text{font-size:clamp(16px,1.85vw,25px);font-weight:900;line-height:1.55}
+.question-box .thanks{margin-top:1.4vh;color:var(--ink2);font-size:clamp(14px,1.5vw,20px);font-weight:900}
 @media (max-width:760px){
 .slide{padding:6vh 6vw 13vh}.slide::before{left:6vw}
 .cards.c3,.cards.c2{grid-template-columns:1fr;gap:12px;margin-top:3vh}
@@ -216,6 +250,11 @@ h2{font-size:clamp(26px,3.9vw,54px);font-weight:900;line-height:1.25}
 .algo-head{display:none}
 .algo-row{grid-template-columns:1fr;padding:1.8vh 5vw;row-gap:4px}
 .algo-arrow{text-align:left;transform:rotate(90deg);transform-origin:left center;width:1em}
+.summary-grid,.dialogue-grid,.context-grid,.final-row{grid-template-columns:1fr;gap:12px}
+.focus-grid{grid-template-columns:1fr;gap:10px}
+.summary-card,.dialogue-card{padding:2vh 5vw}
+.context-card,.question-box{padding:2vh 5vw}
+.closing-banner,.final-message{padding:2.2vh 5vw}
 .demo-btn{margin-top:2.4vh;font-size:16px}
 #controls{right:12px}.ctl.wide{display:none}
 }
@@ -579,6 +618,76 @@ h2{font-size:clamp(26px,3.9vw,54px);font-weight:900;line-height:1.25}
     </div>
   </div>
   <p class="foot-note" style="margin-top:1.8vh">部品は昔からあった。<b>組み立て方が標準化した</b>——年表ページの話は、ここにつながる。</p>
+</section>
+
+<!-- 17 -->
+<section class="slide summary-slide" data-title="まとめ：土台をAIに任せたら、本質に時間を使えた" data-note="【目安40秒】当時は土台の実装に約半年かかり、本来詰めたかった計算量削減の問いに届きませんでした。今回は土台が一晩で動いたので、残りの時間を物理の理解、慣性テンソルの検証、ジャニベコフ効果やボウリングの面白さの確認に使えました。人間が本来時間をかけるべきなのは、問いを立てること、確かめること、面白いかどうか判断することです。AIに任せるのは土台。人間は本質に注力できる、というのが一つ目のまとめです。">
+  <div class="kicker">まとめ 01</div>
+  <h2>土台をAIに任せたら、本質に時間を使えた</h2>
+  <div class="summary-grid">
+    <div class="card summary-card">
+      <div class="when">当時</div>
+      <div class="duration">約半年</div>
+      <ul>
+        <li>土台の実装に時間を使い切った</li>
+        <li>本来詰めたかった「計算量をどう減らすか」に届かなかった</li>
+      </ul>
+    </div>
+    <div class="card summary-card now-card">
+      <div class="when">今回</div>
+      <div class="duration">一晩</div>
+      <ul>
+        <li>土台は一晩で動いた</li>
+        <li>残りの時間は物理の理解と、慣性テンソルの検証に使えた</li>
+        <li>ジャニベコフ効果やボウリングの面白さも確かめられた</li>
+      </ul>
+    </div>
+  </div>
+  <p class="focus-label">人間が本来時間をかけるべきところは、<b>ここ</b></p>
+  <div class="focus-grid">
+    <div class="focus-item"><span>01</span>問いを立てる</div>
+    <div class="focus-item"><span>02</span>確かめる</div>
+    <div class="focus-item"><span>03</span>面白いかどうか判断する</div>
+  </div>
+  <div class="closing-banner">AIに任せるのは土台。<b>人間は本質に注力できる</b></div>
+</section>
+
+<!-- 18 -->
+<section class="slide summary-slide" data-title="まとめ：AIは、対話しながら深掘る相手になる" data-note="【目安50秒】本質側でも、AIは対話しながら深掘る相手になります。ボウリングが重い問題は、原因がピン同士の判定だと切り分けて、物理形状だけをカプセル近似することで約30倍軽くなりました。ぷるぷるも症状ごとに対応アルゴリズムを特定できました。AIと会話することで問題を多角的に切り分け、改善手法そのものを作っていけます。昨今の事情として、卒業研究でも生成AI利用が広がっています。ただし広島大学の調査は1大学の調査で回答率は約8%なので、全体像として断定しないでください。数学でもAIが証明候補を生成し、人間側の検証と理解が追いつくかが課題になっています。リーマン予想の証明主張は未確定であり、解決したとは言わないでください。生成は速くなった。だからこそ、確かめる・理解する・問いを立てる側に人間の時間が向かいます。最後に若い世代へ、昨今の卒業研究・論文ではAIはどのように活用されていますか、と聞いて締めます。">
+  <div class="kicker">まとめ 02</div>
+  <h2>AIは、対話しながら深掘る相手になる</h2>
+  <div class="dialogue-grid">
+    <div class="card dialogue-card">
+      <h3><span class="tag">実例</span>ボウリングが重い</h3>
+      <p class="flow">原因を切り分ける<span class="arr">→</span>ピン同士の判定<span class="arr">→</span>物理形状だけカプセル近似<span class="arr">→</span><b>約30倍軽く</b></p>
+      <p>「重い」で終わらせず、どこが重いのかを一緒に詰めていける。</p>
+    </div>
+    <div class="card dialogue-card">
+      <h3><span class="tag">実例</span>ぷるぷるする</h3>
+      <p class="flow">症状ごとに分ける<span class="arr">→</span>対応アルゴリズムを特定<span class="arr">→</span><b>一つずつ止める</b></p>
+      <p>問題を多角的に切り分けることで、改善手法そのものを作っていける。</p>
+    </div>
+  </div>
+  <div class="context-grid">
+    <div class="context-card">
+      <h3><span class="tag">昨今</span>卒業研究でも生成AI利用が広がる</h3>
+      <p>広島大学の調査では、回答者の8割が論文作成に月数回以上利用。</p>
+      <p class="source-note">※1大学の調査で、回答率は約8%。全体像として断定はできない。</p>
+    </div>
+    <div class="context-card">
+      <h3><span class="tag">昨今</span>数学でも、検証と理解が課題に</h3>
+      <p>AIが証明候補を生成する時代に、人間側の検証と理解が追いつくかが問われている。</p>
+      <p class="source-note">※リーマン予想の証明主張は未確定。解決したとは言えない。</p>
+    </div>
+  </div>
+  <div class="final-row">
+    <div class="final-message"><span>生成は速くなった。だからこそ、<b>確かめる・理解する・問いを立てる</b>側に人間の時間が向かう。</span></div>
+    <div class="question-box">
+      <div class="q-label">若い世代へ質問</div>
+      <p class="q-text">「昨今の卒業研究・論文では、AIはどのように活用されていますか？」</p>
+      <p class="thanks">ご清聴ありがとうございました</p>
+    </div>
+  </div>
 </section>
 
 </div>
